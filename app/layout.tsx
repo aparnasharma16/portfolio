@@ -4,16 +4,22 @@ import { platformInitScript } from '@/lib/platform-init';
 import { themeInitScript } from '@/lib/theme-init';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
-import { Hanken_Grotesk } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const hankenGrotesk = Hanken_Grotesk({
-  subsets: ['latin'],
+/**
+ * Hanken Grotesk (SIL OFL 1.1), self-hosted: the Google Fonts latin subset with its weight
+ * axis cut from 100–900 to 400–700, the only weights the site uses (35 KB → 22 KB).
+ * Upright only; the one italic line per page (the closing quote) uses synthesized oblique.
+ * To use a weight outside 400–700, regenerate the file with the full axis (fontTools
+ * `varLib.instancer`) or the browser will clamp to the nearest weight.
+ */
+const hankenGrotesk = localFont({
+  src: './fonts/HankenGrotesk-wght400-700.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--font-hanken',
   display: 'swap',
-  // Upright only. Italic appears in one closing quote per page, so the browser's synthesized
-  // oblique covers it; shipping (and preloading) a second 35 KB face on every page does not pay.
-  style: ['normal'],
 });
 
 export const metadata: Metadata = {

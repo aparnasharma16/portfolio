@@ -719,7 +719,8 @@ const sizes = {
 
 /**
  * Static technology chip: brand glyph + always-visible name. Concepts without a
- * brand mark (e.g. "Code reviews") render as a text-only chip.
+ * brand mark (e.g. "Code reviews") render as a text-only chip. The `<li>` is the chip
+ * itself (no inner wrapper), so render it inside a `TechChipList`.
  */
 export function TechChip({ name, size = 'md' }: { name: string; size?: keyof typeof sizes }) {
   const icon = icons[aliases[name] ?? name];
@@ -727,7 +728,7 @@ export function TechChip({ name, size = 'md' }: { name: string; size?: keyof typ
   const variant = sizes[size];
 
   return (
-    <span
+    <li
       className={`inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--chip-bg)] leading-none font-medium text-[var(--foreground)] ${variant.chip}`}
     >
       {icon ? (
@@ -736,7 +737,7 @@ export function TechChip({ name, size = 'md' }: { name: string; size?: keyof typ
         </span>
       ) : null}
       {label}
-    </span>
+    </li>
   );
 }
 
@@ -755,9 +756,7 @@ export function TechChipList({
   return (
     <ul className={`flex flex-wrap gap-1.5 ${className}`} aria-label={label}>
       {items.map((item) => (
-        <li key={item}>
-          <TechChip name={item} size={size} />
-        </li>
+        <TechChip key={item} name={item} size={size} />
       ))}
     </ul>
   );

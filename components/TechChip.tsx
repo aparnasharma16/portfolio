@@ -12,7 +12,6 @@ function Svg({ children, viewBox = '0 0 24 24' }: { children: ReactNode; viewBox
       viewBox={viewBox}
       className="h-full w-full"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
     >
       {children}
     </svg>

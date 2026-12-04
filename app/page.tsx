@@ -79,7 +79,7 @@ function Hero() {
             </picture>
           </div>
           <span
-            className="absolute -right-0.5 -bottom-0.5 flex rounded-full ring-2 ring-[var(--background)]"
+            className="absolute -right-0.5 -bottom-0.5 flex rounded-full cutout-ring"
             title={profile.availabilityNote}
           >
             <StatusDot className="h-3 w-3" />

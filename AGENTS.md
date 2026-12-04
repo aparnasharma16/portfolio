@@ -94,7 +94,8 @@ publishing.
 
 - **No gradients and no glassmorphism** (no `backdrop-blur`, no translucent surfaces). Surfaces
   are solid; elevation comes from a hairline border, or a small shadow only for floating UI
-  (dock, toast, search dialog).
+  (dock, toast, search dialog), using the `elevation-*` utilities in `app/globals.css` rather
+  than Tailwind's `shadow-*` / `ring-*`.
 - **One bold element per page.** On home it is the headline. Everything else stays quiet: rows,
   hairlines, and plain text before boxes. Use a box only for something you act on.
 - **Radius scale:** controls `rounded-lg`, containers `rounded-xl`, pills `rounded-full`.

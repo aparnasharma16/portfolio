@@ -1,7 +1,13 @@
-@import 'tailwindcss';
+/* Tailwind (`@import 'tailwindcss'`) split up so the base layer is our trimmed preflight. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import './preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
 /* Docs mention class names (e.g. the design rules in AGENTS.md); don't generate CSS for them. */
 @source not '../*.md';
+/* Plain words in prose, comments, and prop values that also happen to be utility names. */
+@source not inline('visible static inline grow transform outline');
 
 /*
   Color system aligned with ramx.in / sleek-portfolio (oklch neutrals).
@@ -355,6 +361,29 @@ html {
       transform: translate(-50%, -50%);
     }
   }
+}
+
+/* Elevation, for floating UI only (see the design rules in AGENTS.md). Plain box-shadows
+   rather than Tailwind's `shadow-*` / `ring-*`, which ship ~16 composable custom properties
+   this site never combines. */
+@utility elevation-popover {
+  /* Tooltips and the toast (Tailwind's `shadow-lg`) */
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@utility elevation-dock {
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.3);
+}
+
+@utility elevation-dialog {
+  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.4);
+}
+
+/* A 2px page-colored ring that cuts a badge out of what it overlaps (the avatar's status dot). */
+@utility cutout-ring {
+  box-shadow: 0 0 0 2px var(--background);
 }
 
 /* Print: always light, every collapsed row expanded, on-screen controls removed

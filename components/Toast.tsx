@@ -81,7 +81,7 @@ export function ToastRegion() {
         hidden
         className="toast-popover pointer-events-none fixed inset-x-0 top-auto bottom-[calc(5.5rem+env(safe-area-inset-bottom))] m-0 h-auto w-auto max-w-none overflow-visible border-0 bg-transparent px-4 py-0 text-center sm:bottom-8"
       >
-        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--foreground)] px-4 py-2 text-small font-medium text-[var(--background)] shadow-lg">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--foreground)] px-4 py-2 text-small font-medium text-[var(--background)] elevation-popover">
           <CheckIcon className="h-3.5 w-3.5" />
           {message}
         </span>

@@ -24,7 +24,7 @@ export function MobileDock({ nav }: { nav: readonly NavLink[] }) {
     >
       <ul
         style={tabWidth as CSSProperties}
-        className="relative flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] p-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)]"
+        className="relative flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] p-1 elevation-dock"
       >
         {/* One pill behind the active tab; tabs are equal width, so it slides by index. */}
         {activeIndex >= 0 ? (

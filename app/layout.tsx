@@ -8,14 +8,20 @@ import localFont from 'next/font/local';
 import './globals.css';
 
 /**
- * Hanken Grotesk (SIL OFL 1.1), self-hosted: the Google Fonts latin subset with its weight
- * axis cut from 100–900 to 400–700, the only weights the site uses (35 KB → 22 KB).
- * Upright only; the one italic line per page (the closing quote) uses synthesized oblique.
- * To use a weight outside 400–700, regenerate the file with the full axis (fontTools
- * `varLib.instancer`) or the browser will clamp to the nearest weight.
+ * Hanken Grotesk (SIL OFL 1.1), self-hosted and trimmed to what the site renders (35 KB → 14 KB):
+ * - Weight axis cut from 100–900 to 400–700, the only weights used. Upright only; the one
+ *   italic line per page (the closing quote) uses synthesized oblique.
+ * - Characters: printable ASCII, no-break space, © ® ° · × – — ‘ ’ “ ” • … ™. Anything else
+ *   (accented letters, other symbols) renders in the fallback font, so add it here first.
+ * - OpenType features: kern and liga only (the fi/fl/ff ligatures are visible in body text).
+ *   No hinting (the source has none), no STAT table.
+ * To regenerate with fontTools (`pip install fonttools brotli`), starting from the Google Fonts
+ * latin woff2 of Hanken Grotesk (the variable 100–900 file, decompressed to src.ttf):
+ *   fonttools varLib.instancer src.ttf wght=400:700 -o r.ttf
+ *   pyftsubset r.ttf --unicodes="U+0020-007E,U+00A0,U+00A9,U+00AE,U+00B0,U+00B7,U+00D7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2122" --layout-features=kern,liga --no-hinting --drop-tables+=STAT --flavor=woff2 --output-file=HankenGrotesk-basic-wght400-700.woff2
  */
 const hankenGrotesk = localFont({
-  src: './fonts/HankenGrotesk-wght400-700.woff2',
+  src: './fonts/HankenGrotesk-basic-wght400-700.woff2',
   weight: '400 700',
   style: 'normal',
   variable: '--font-hanken',

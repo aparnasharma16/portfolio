@@ -518,6 +518,20 @@ export const experience: ExperienceEntry[] = [
 
 export const currentRole = experience.find((job) => job.current);
 
+/** What a role shows inside its company group. The rest lives on the group itself. */
+export type GroupedRole = Pick<
+  ExperienceEntry,
+  'role' | 'company' | 'periodShort' | 'tech' | 'highlights'
+>;
+
+const toGroupedRole = ({ role, company, periodShort, tech, highlights }: ExperienceEntry) => ({
+  role,
+  company,
+  periodShort,
+  tech,
+  highlights,
+});
+
 export type GroupedExperience = {
   company: string;
   logo?: string;
@@ -526,7 +540,8 @@ export type GroupedExperience = {
   period: string;
   periodShort: string;
   current?: boolean;
-  roles: ExperienceEntry[];
+  /** Only the fields a role row needs, so client components aren't sent the rest. */
+  roles: GroupedRole[];
 };
 
 /** Start and end of a "Mon YYYY – Mon YYYY" range; a single date is both ends. */
@@ -557,7 +572,7 @@ export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
         period: span,
         periodShort: span,
         current: first.current,
-        roles: groupJobs,
+        roles: groupJobs.map(toGroupedRole),
       });
     } else {
       result.push({
@@ -568,7 +583,7 @@ export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
         period: job.period,
         periodShort: job.periodShort,
         current: job.current,
-        roles: [job],
+        roles: [toGroupedRole(job)],
       });
       i++;
     }

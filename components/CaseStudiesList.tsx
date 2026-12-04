@@ -1,12 +1,5 @@
-'use client';
-
 import { CompanyLogo } from '@/components/CompanyLogo';
-import {
-  Disclosure,
-  ExpandAllButton,
-  useDisclosureSet,
-  useOpenFromHash,
-} from '@/components/Disclosure';
+import { Disclosure, DisclosureGroup, ExpandAllButton } from '@/components/Disclosure';
 import { SectionIntro } from '@/components/SectionIntro';
 import { TechChipList } from '@/components/TechChip';
 import { studyAnchor } from '@/lib/anchors';
@@ -22,56 +15,51 @@ const storySteps = [
 /** Company-safe case studies: title and outcome up front, the full story on demand. */
 export function CaseStudiesList({ studies }: { studies: readonly CaseStudy[] }) {
   const keys = studies.map(studyAnchor);
-  const disclosure = useDisclosureSet(keys);
-  // Keys are the anchors, so an `/impact#<study>` link opens that case study.
-  useOpenFromHash((anchor) => (keys.includes(anchor) ? anchor : undefined), disclosure.show);
 
   return (
-    <section id="case-studies" aria-labelledby="case-studies-title">
-      <div className="flex items-end justify-between gap-4">
-        <SectionIntro
-          id="case-studies-title"
-          title="Case studies"
-          description="Real team projects, described without confidential details. Open one for the full story."
-        />
-        <ExpandAllButton allOpen={disclosure.allOpen} onClick={disclosure.toggleAll} />
-      </div>
+    // Keys are the anchors, so an `/impact#<study>` link opens that case study.
+    <DisclosureGroup keys={keys} openFromHash>
+      <section id="case-studies" aria-labelledby="case-studies-title">
+        <div className="flex items-end justify-between gap-4">
+          <SectionIntro
+            id="case-studies-title"
+            title="Case studies"
+            description="Real team projects, described without confidential details. Open one for the full story."
+          />
+          <ExpandAllButton />
+        </div>
 
-      <ol className="mt-6 divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)]">
-        {studies.map((study) => {
-          const key = studyAnchor(study);
-          return (
-            <li key={key} id={key}>
-              <Disclosure
-                heading
-                open={disclosure.isOpen(key)}
-                onToggle={() => disclosure.toggle(key)}
-                summary={<StudySummary study={study} open={disclosure.isOpen(key)} />}
-              >
-                <dl className="space-y-4 border-t border-[var(--border)] pt-4 sm:pl-11">
-                  {storySteps.map((step) => (
-                    <div key={step.key}>
-                      <dt className="text-small font-semibold text-[var(--foreground)]">
-                        {step.label}
-                      </dt>
-                      <dd className="mt-1 text-body text-[var(--muted-fg)]">{study[step.key]}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="sm:pl-11">
-                  <TechChipList items={study.tech} size="sm" className="mt-5" />
-                  {study.artifacts ? <Artifacts items={study.artifacts} /> : null}
-                </div>
-              </Disclosure>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+        <ol className="mt-6 divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)]">
+          {studies.map((study) => {
+            const key = studyAnchor(study);
+            return (
+              <li key={key} id={key}>
+                <Disclosure itemKey={key} heading summary={<StudySummary study={study} />}>
+                  <dl className="space-y-4 border-t border-[var(--border)] pt-4 sm:pl-11">
+                    {storySteps.map((step) => (
+                      <div key={step.key}>
+                        <dt className="text-small font-semibold text-[var(--foreground)]">
+                          {step.label}
+                        </dt>
+                        <dd className="mt-1 text-body text-[var(--muted-fg)]">{study[step.key]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="sm:pl-11">
+                    <TechChipList items={study.tech} size="sm" className="mt-5" />
+                    {study.artifacts ? <Artifacts items={study.artifacts} /> : null}
+                  </div>
+                </Disclosure>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </DisclosureGroup>
   );
 }
 
-function StudySummary({ study, open }: { study: CaseStudy; open: boolean }) {
+function StudySummary({ study }: { study: CaseStudy }) {
   return (
     <span className="flex items-start gap-3">
       <CompanyLogo src={study.logo} name={study.company} size="sm" />
@@ -83,9 +71,8 @@ function StudySummary({ study, open }: { study: CaseStudy; open: boolean }) {
           <span className="text-small text-[var(--muted-fg)] tabular-nums">{study.period}</span>
         </span>
         <span className="block text-small font-medium text-[var(--muted-fg)]">{study.company}</span>
-        <span
-          className={`mt-2 block text-body text-[var(--muted-fg)] ${open ? '' : 'line-clamp-2 print:line-clamp-none'}`}
-        >
+        {/* Clamped until the row opens (its trigger's `aria-expanded`). */}
+        <span className="mt-2 line-clamp-2 block text-body text-[var(--muted-fg)] group-aria-expanded/disclosure:line-clamp-none print:line-clamp-none">
           {study.outcome}
         </span>
       </span>

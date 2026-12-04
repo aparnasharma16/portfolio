@@ -31,7 +31,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function HomePage() {
   return (
-    <main id="main" className="mx-auto max-w-2xl px-5 pt-10 pb-16 md:pt-16">
+    <main className="mx-auto max-w-2xl px-5 pt-10 pb-16 md:pt-16">
       {/* The page's one orchestrated moment: the hero settles in on load. */}
       <MotionReveal>
         <Hero />

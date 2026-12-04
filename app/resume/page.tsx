@@ -15,7 +15,7 @@ const fileName = pdf.split('/').pop() ?? 'resume.pdf';
 
 export default function ResumePage() {
   return (
-    <main id="main" className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
+    <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
       <PageHeader title="Resume" description="My resume, to view or download.">
         <div className="flex flex-wrap items-center gap-3">
           <ButtonLink href={pdf} download>

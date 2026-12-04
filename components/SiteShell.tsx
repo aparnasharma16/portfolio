@@ -16,7 +16,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <SiteHeader name={profile.name} nav={primaryNav} />
-      <div className="flex-1">{children}</div>
+      {/* The skip-link target wraps the route, not each page's <main>: client navigation keeps
+          recently visited routes mounted but hidden, so a per-page id would repeat. */}
+      <div id="main" className="flex-1">
+        {children}
+      </div>
       <SiteFooter />
       <MobileDock nav={primaryNav} />
       <ToastRegion />

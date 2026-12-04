@@ -9,8 +9,19 @@ import type { NextConfig } from 'next';
 const longCache = 'public, max-age=2592000, stale-while-revalidate=86400';
 const dailyRevalidate = 'public, max-age=86400, must-revalidate';
 
-// All images (photo, company logos) are served from /public, so no remote image hosts are needed.
 const nextConfig: NextConfig = {
+  // Every route is static. With Cache Components and cached navigations, the client router
+  // seeds its segment cache from the first page's HTML, so the first prefetch doesn't
+  // re-download the root layout, and returning to a visited page needs no request.
+  cacheComponents: true,
+  partialPrefetching: true,
+  experimental: {
+    cachedNavigations: true,
+    // Merge the shared framework chunks into one file: fewer requests on every cold load.
+    // They load on every route anyway, so nothing extra is downloaded.
+    turbopackChunking: { minChunkSize: 200000, maxMergeChunkSize: 400000, maxChunkSize: 1200000 },
+  },
+  // All images (photo, company logos) are served from /public, so no remote image hosts are needed.
   images: {
     formats: ['image/avif', 'image/webp'],
     // Images render at 32, 44, and 56 CSS px. These widths cover 1x, 2x, and 3x screens for

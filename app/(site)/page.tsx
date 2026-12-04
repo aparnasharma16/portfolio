@@ -20,7 +20,7 @@ import {
 } from '@/lib/portfolio-data';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 
 const pageTitle = `${profile.name} — ${profile.title}`;
 
@@ -52,23 +52,31 @@ export default function HomePage() {
   );
 }
 
+const { props: avatar } = getImageProps({
+  src: profile.avatarPath,
+  // Decorative: the name is the heading right beside it.
+  alt: '',
+  // Fixed 56px circle: a 1x/2x srcset picks the same files as `fill` + `sizes="56px"`.
+  width: 56,
+  height: 56,
+  className: 'absolute inset-0 h-full w-full object-cover object-top',
+  // Above the fold, so never lazy; but it's a small avatar, not the LCP element
+  // (the headline is), so it doesn't take a high-priority preload.
+  loading: 'eager',
+});
+
 function Hero() {
   return (
     <header>
       <div className="flex items-center gap-3.5">
         <div className="relative shrink-0">
           <div className="relative h-14 w-14 overflow-hidden rounded-full border border-[var(--border)]">
-            <Image
-              src={profile.avatarPath}
-              // Decorative: the name is the heading right beside it.
-              alt=""
-              fill
-              sizes="56px"
-              className="object-cover object-top"
-              // Above the fold, so never lazy; but it's a small avatar, not the LCP element
-              // (the headline is), so it doesn't take a high-priority preload.
-              loading="eager"
-            />
+            {/* A plain <img> from `getImageProps`: same optimised output as <Image>, but
+                rendered on the server with no client component. The <picture> keeps React
+                from adding a preload for it, which every prefetch of this page would fetch. */}
+            <picture>
+              <img {...avatar} alt="" />
+            </picture>
           </div>
           <span
             className="absolute -right-0.5 -bottom-0.5 flex rounded-full ring-2 ring-[var(--background)]"

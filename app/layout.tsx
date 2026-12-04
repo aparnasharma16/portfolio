@@ -50,7 +50,10 @@ export default function RootLayout({
             meta above and tags the OS. A plain inline script, so no client component. */}
         <script
           id="document-init"
-          dangerouslySetInnerHTML={{ __html: themeInitScript + platformInitScript }}
+          dangerouslySetInnerHTML={{
+            // One function scope, so the scripts' variables stay off `window`.
+            __html: `(function(){${themeInitScript}${platformInitScript}})()`,
+          }}
         />
       </head>
       <body className="flex min-h-full flex-col font-sans">

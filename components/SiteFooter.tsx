@@ -1,6 +1,7 @@
+import { cacheLife } from 'next/cache';
+import { IntentLink } from '@/components/IntentLink';
 import { SocialLinks } from '@/components/SocialLinks';
 import { currentRole, profile, siteNav } from '@/lib/portfolio-data';
-import Link from 'next/link';
 
 const linkClass =
   'touch-target text-small text-[var(--muted-fg)] transition-colors hover:text-[var(--foreground)]';
@@ -30,9 +31,9 @@ export function SiteFooter() {
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {siteNav.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className={linkClass}>
+                    <IntentLink href={item.href} className={linkClass}>
                       {item.label}
-                    </Link>
+                    </IntentLink>
                   </li>
                 ))}
               </ul>
@@ -43,7 +44,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex items-center justify-between gap-4 text-small text-[var(--muted-fg)] print:hidden">
           <p>
-            © {new Date().getFullYear()} {profile.name}
+            © <CopyrightYear /> {profile.name}
           </p>
           <a href="#main" className="touch-target transition-colors hover:text-[var(--foreground)]">
             Back to top
@@ -52,4 +53,14 @@ export function SiteFooter() {
       </div>
     </footer>
   );
+}
+
+/**
+ * Cache Components rejects reading the clock during prerender, so the year is a cached value:
+ * computed at build time and refreshed when the page revalidates (monthly with `max`).
+ */
+async function CopyrightYear() {
+  'use cache';
+  cacheLife('max');
+  return new Date().getFullYear();
 }

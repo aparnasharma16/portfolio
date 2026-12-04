@@ -65,13 +65,16 @@ publishing.
   - Icons: `components/icons.tsx` (no one-off inline SVG components in pages).
   - Section headings with a "View all" link: `SectionHeading` + `ViewAllLink`.
   - Tech and skill pills: `TechChip` / `TechChipList`. Add missing brand glyphs there.
-  - Expandable rows: `Disclosure` + `useDisclosureSet` (with `ExpandAllButton`). Bullets: `BulletList`.
+  - Expandable rows: `Disclosure` inside a `DisclosureGroup` (with `ExpandAllButton`); custom rows
+    compose `DisclosureTrigger` + `DisclosurePanel`. Bullets: `BulletList`.
   - Page chrome (header, footer, dock, toast): `SiteShell`. Theme state: `lib/theme.ts` (`useIsDark`,
     `toggleTheme`); style per theme with the `dark:` variant, never a JS-applied class.
   - Confirmations: `showToast()` from `components/Toast.tsx` (one shared region; never render a second one).
   - Hover labels on icon-only controls: `IconTooltip`. Overlays: native `<dialog>` / `popover`.
   - Social links: `SocialLinks`. Logos: `CompanyLogo` (has a monogram fallback).
   - Status dot and badge: `StatusDot` / `StatusBadge`.
+  - Internal links: `IntentLink` (prefetches on hover, focus, or touch, not on scroll into
+    view). Use it instead of importing `next/link` directly.
   - Buttons: `ButtonLink`. Page intros: `PageHeader`. Section titles: `SectionIntro` (full
     sections) or `SectionHeading` (previews with a "View all").
   - Motion: `components/SubtleMotion.tsx`. Every animation must respect reduced motion.
@@ -79,6 +82,10 @@ publishing.
   `--border`, `--status`, …). Do not hardcode hex colors in components; add a token instead.
 - **Accessibility:** decorative visuals get `aria-hidden`; icon-only links need `aria-label`;
   interactive disclosure uses `aria-expanded` and `aria-controls`.
+- **Keep `'use client'` at the leaves.** Lists, rows, and cards stay server components; pass
+  server-rendered content into small client parts as children, and style open/active states
+  from attributes (`aria-expanded`, `has-[…]`) rather than client state. Prefer `getImageProps`
+  - `<img>` over `next/image`'s `<Image>`, and plain elements over `next/script` and `next/dynamic`.
 - **Delete dead code** when replacing a component. No unused exports or files.
 - Before finishing: `npm run format`, `npm run lint`, `npx tsc --noEmit`, and `npm run build`
   must all pass.
@@ -87,7 +94,8 @@ publishing.
 
 - **No gradients and no glassmorphism** (no `backdrop-blur`, no translucent surfaces). Surfaces
   are solid; elevation comes from a hairline border, or a small shadow only for floating UI
-  (dock, toast, search dialog).
+  (dock, toast, search dialog), using the `elevation-*` utilities in `app/globals.css` rather
+  than Tailwind's `shadow-*` / `ring-*`.
 - **One bold element per page.** On home it is the headline. Everything else stays quiet: rows,
   hairlines, and plain text before boxes. Use a box only for something you act on.
 - **Radius scale:** controls `rounded-lg`, containers `rounded-xl`, pills `rounded-full`.

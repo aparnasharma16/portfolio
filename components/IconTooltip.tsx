@@ -55,7 +55,7 @@ export function IconTooltip({
   return (
     <span
       ref={ref}
-      className={`pointer-events-none absolute -top-8 ${alignments[align].label} rounded-md bg-[var(--foreground)] px-2 py-0.5 text-caption font-medium whitespace-nowrap text-[var(--background)] opacity-0 shadow-lg transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[tooltip-dismissed]:pointer-events-none group-data-[tooltip-dismissed]:opacity-0! before:absolute before:inset-x-0 before:top-full before:h-3`}
+      className={`pointer-events-none absolute -top-8 ${alignments[align].label} rounded-md bg-[var(--foreground)] px-2 py-0.5 text-caption font-medium whitespace-nowrap text-[var(--background)] opacity-0 elevation-popover transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[tooltip-dismissed]:pointer-events-none group-data-[tooltip-dismissed]:opacity-0! before:absolute before:inset-x-0 before:top-full before:h-3`}
       aria-hidden
     >
       {label}

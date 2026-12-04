@@ -358,7 +358,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
       {...({ closedby: 'any' } as object)}
       aria-label="Search and commands"
       onClose={onClose}
-      className="command-dialog mx-auto mt-[min(18vh,10rem)] w-[calc(100%-2rem)] max-w-[32rem] overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--background)] p-0 text-[var(--foreground)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.4)]"
+      className="command-dialog mx-auto mt-[min(18vh,10rem)] w-[calc(100%-2rem)] max-w-[32rem] overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--background)] p-0 text-[var(--foreground)] elevation-dialog"
     >
       <div className="flex items-center gap-3 border-b border-[var(--border)] pr-2 pl-4">
         <SearchIcon className="h-4 w-4 shrink-0 text-[var(--muted-fg)]" />

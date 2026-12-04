@@ -1,8 +1,8 @@
 'use client';
 
+import { IntentLink } from '@/components/IntentLink';
 import { isActivePath, navIcons } from '@/components/navIcons';
-import type { siteNav } from '@/lib/portfolio-data';
-import Link from 'next/link';
+import type { NavLink } from '@/lib/portfolio-data';
 import { usePathname } from 'next/navigation';
 import type { CSSProperties } from 'react';
 
@@ -10,7 +10,7 @@ import type { CSSProperties } from 'react';
  * Floating bottom navigation for small screens: thumb-reachable, always visible, every
  * tab labelled (icons alone are ambiguous), and the active tab's pill slides between items.
  */
-export function MobileDock({ nav }: { nav: typeof siteNav }) {
+export function MobileDock({ nav }: { nav: readonly NavLink[] }) {
   const pathname = usePathname();
   const activeIndex = nav.findIndex((item) => isActivePath(pathname, item.href));
   // Tab width: 3.9rem, shrinking on very narrow phones (320px) so the dock never overflows.
@@ -24,7 +24,7 @@ export function MobileDock({ nav }: { nav: typeof siteNav }) {
     >
       <ul
         style={tabWidth as CSSProperties}
-        className="relative flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] p-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)]"
+        className="relative flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] p-1 elevation-dock"
       >
         {/* One pill behind the active tab; tabs are equal width, so it slides by index. */}
         {activeIndex >= 0 ? (
@@ -39,7 +39,7 @@ export function MobileDock({ nav }: { nav: typeof siteNav }) {
           const Icon = navIcons[item.href];
           return (
             <li key={item.href}>
-              <Link
+              <IntentLink
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex h-12 w-(--tab) flex-col items-center justify-center gap-1 rounded-full text-micro leading-none font-medium transition-colors ${
@@ -50,7 +50,7 @@ export function MobileDock({ nav }: { nav: typeof siteNav }) {
               >
                 <Icon className="relative h-[1.1rem] w-[1.1rem]" />
                 <span className="relative">{item.label}</span>
-              </Link>
+              </IntentLink>
             </li>
           );
         })}

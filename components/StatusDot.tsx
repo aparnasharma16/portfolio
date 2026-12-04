@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react';
 
 type StatusDotProps = {
-  /** Adds the soft "live" ping ring. Disabled automatically for reduced motion. */
-  pulse?: boolean;
-  className?: string;
+  /** Size classes, e.g. `h-3 w-3`. */
+  className: string;
 };
 
 /** Single source for the green "active / available" indicator used across the site. */
-export function StatusDot({ pulse = false, className = 'h-2 w-2' }: StatusDotProps) {
+export function StatusDot({ className }: StatusDotProps) {
   return (
     <span className={`relative inline-flex shrink-0 ${className}`} aria-hidden>
-      {pulse ? (
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--status)] opacity-60 motion-reduce:hidden" />
-      ) : null}
       <span className="relative inline-flex h-full w-full rounded-full bg-[var(--status)]" />
     </span>
   );

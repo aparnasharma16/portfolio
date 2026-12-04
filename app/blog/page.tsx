@@ -19,7 +19,7 @@ const rowList = 'divide-y divide-[var(--border)] border-y border-[var(--border)]
 
 export default function BlogPage() {
   return (
-    <main id="main" className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
+    <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
       <PageHeader title="Blog" description={description} />
 
       {blogPosts.length > 0 ? (

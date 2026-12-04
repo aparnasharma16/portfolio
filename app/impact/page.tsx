@@ -33,7 +33,7 @@ const chapters = [
 
 export default function ImpactPage() {
   return (
-    <main id="main" className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
+    <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
       <PageHeader title="Impact" description="Results, case studies, and how I work.">
         <JumpNav items={chapters} />
       </PageHeader>

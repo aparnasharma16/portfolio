@@ -8,7 +8,7 @@ const slug = (text: string) =>
     .replace(/^-|-$/g, '');
 
 /** URL fragment for one role on /work, e.g. `#merkle-frontend-developer` (company name before any comma). */
-export const roleAnchor = (role: ExperienceEntry) =>
+export const roleAnchor = (role: Pick<ExperienceEntry, 'company' | 'role'>) =>
   slug(`${role.company.split(/[,/]/)[0]} ${role.role}`);
 
 /** URL fragment for one case study on /impact. */

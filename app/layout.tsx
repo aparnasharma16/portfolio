@@ -1,3 +1,4 @@
+import { SiteShell } from '@/components/SiteShell';
 import { profile } from '@/lib/portfolio-data';
 import { platformInitScript } from '@/lib/platform-init';
 import { themeInitScript } from '@/lib/theme-init';
@@ -46,7 +47,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: themeInitScript + platformInitScript }}
         />
       </head>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <SiteShell>{children}</SiteShell>
+      </body>
     </html>
   );
 }

@@ -45,5 +45,5 @@ code and design conventions.
 
 - The blog page exists but is hidden from navigation and search until `blogPosts` has entries.
   To launch it, add posts and a `/blog` entry to `siteNav`, then remove the `disallow` in
-  `app/robots.ts` and the `robots` metadata in `app/(site)/blog/page.tsx`.
+  `app/robots.ts` and the `robots` metadata in `app/blog/page.tsx`.
 - `profile.siteUrl` drives the sitemap and robots URLs; update it if the domain changes.

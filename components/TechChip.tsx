@@ -7,12 +7,7 @@ type IconDef = {
 
 function Svg({ children, viewBox = '0 0 24 24' }: { children: ReactNode; viewBox?: string }) {
   return (
-    <svg
-      aria-hidden
-      viewBox={viewBox}
-      className="h-full w-full"
-      fill="none"
-    >
+    <svg aria-hidden viewBox={viewBox} className="h-full w-full" fill="none">
       {children}
     </svg>
   );

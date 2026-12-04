@@ -1,6 +1,9 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { CopyEmailButton, EmailPill } from '@/components/EmailPill';
-import { HomeExperiencePreview } from '@/components/HomeExperiencePreview';
+import {
+  HomeExperiencePreview,
+  type ExperiencePreviewItem,
+} from '@/components/HomeExperiencePreview';
 import { FileIcon, LinkedInIcon, MailIcon } from '@/components/icons';
 import { PageQuote } from '@/components/PageQuote';
 import { SocialLinks } from '@/components/SocialLinks';
@@ -13,11 +16,13 @@ import {
   education,
   experience,
   groupExperience,
+  type GroupedExperience,
   profile,
   sitePageQuotes,
   stack,
   publishedTestimonials,
 } from '@/lib/portfolio-data';
+import { roleAnchor } from '@/lib/anchors';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -29,6 +34,30 @@ export const metadata: Metadata = pageMetadata({
   description: profile.valueProposition,
 });
 
+/** Highlights and tech shown per company; the rest are a link away on /work. */
+const PREVIEW_POINTS = 2;
+const PREVIEW_TECH = 6;
+
+/** Only the fields the client preview renders, so the page payload stays small. */
+function toPreview(group: GroupedExperience): ExperiencePreviewItem {
+  const latest = group.roles[0];
+  return {
+    company: group.company,
+    logo: group.logo,
+    location: group.location,
+    periodShort: group.periodShort,
+    current: group.current,
+    role: latest.role,
+    earlierRoles: group.roles.length - 1,
+    highlights: latest.highlights.slice(0, PREVIEW_POINTS),
+    highlightCount: latest.highlights.length,
+    anchor: roleAnchor(latest),
+    tech: latest.tech.slice(0, PREVIEW_TECH),
+  };
+}
+
+const experiencePreview = groupExperience(experience).slice(0, 3).map(toPreview);
+
 export default function HomePage() {
   return (
     <main id="main" className="mx-auto max-w-2xl px-5 pt-10 pb-16 md:pt-16">
@@ -38,10 +67,7 @@ export default function HomePage() {
       </MotionReveal>
 
       <div className="mt-16 space-y-16">
-        <HomeExperiencePreview
-          groups={groupExperience(experience).slice(0, 3)}
-          education={education}
-        />
+        <HomeExperiencePreview items={experiencePreview} education={education} />
         <StackPreview groups={stack} href="/impact#stack" />
         <TestimonialsPreview items={publishedTestimonials} href="/impact#testimonials" />
         <ContactCard />

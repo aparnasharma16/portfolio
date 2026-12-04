@@ -22,7 +22,6 @@ import {
   publishedTestimonials,
   type GroupedExperience,
 } from '@/lib/portfolio-data';
-import { roleAnchor } from '@/lib/anchors';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -46,12 +45,13 @@ function toPreview(group: GroupedExperience): ExperiencePreviewItem {
     location: group.location,
     periodShort: group.periodShort,
     current: group.current,
-    role: latest.role,
-    earlierRoles: group.roles.length - 1,
-    highlights: latest.highlights.slice(0, PREVIEW_POINTS),
+    latest: {
+      ...latest,
+      highlights: latest.highlights.slice(0, PREVIEW_POINTS),
+      tech: latest.tech.slice(0, 6),
+    },
     highlightCount: latest.highlights.length,
-    tech: latest.tech.slice(0, 6),
-    anchor: roleAnchor(latest),
+    earlierRoles: group.roles.length - 1,
   };
 }
 

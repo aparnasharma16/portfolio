@@ -5,6 +5,8 @@ import { ChevronIndicator, DisclosurePanel } from '@/components/Disclosure';
 import { SectionHeading } from '@/components/SectionHeading';
 import { StatusBadge } from '@/components/StatusDot';
 import { TechChipList } from '@/components/TechChip';
+import { roleAnchor } from '@/lib/anchors';
+import type { GroupedRole } from '@/lib/portfolio-data';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
@@ -25,17 +27,12 @@ export type ExperiencePreviewItem = {
   location: string;
   periodShort: string;
   current?: boolean;
-  /** The latest role at the company. */
-  role: string;
-  /** Earlier roles at the same company (promotions). */
-  earlierRoles: number;
-  /** The first few highlights of the latest role. */
-  highlights: string[];
+  /** The latest role at the company, with only its first few highlights and tools. */
+  latest: GroupedRole;
   /** How many highlights the latest role has in total, on /work. */
   highlightCount: number;
-  tech: string[];
-  /** Anchor of the latest role on /work. */
-  anchor: string;
+  /** Earlier roles at the same company (promotions). */
+  earlierRoles: number;
 };
 
 type Props = {
@@ -61,9 +58,10 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
         {grouped.map((group, i) => {
           const isOpen = expanded === i;
           const panelId = `${baseId}-panel-${i}`;
+          const latest = group.latest;
           // Promotions share one row; say so, since the dates span every role.
           const earlier = group.earlierRoles;
-          const hasMore = group.highlightCount > group.highlights.length;
+          const hasMore = group.highlightCount > latest.highlights.length;
           return (
             <li key={`${group.company}-${group.periodShort}`} className="relative">
               <button
@@ -84,7 +82,7 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                     {group.current ? <StatusBadge>Current</StatusBadge> : null}
                   </span>
                   <span className="mt-0.5 block text-small text-[var(--muted-fg)]">
-                    {group.role}
+                    {latest.role}
                     {earlier > 0
                       ? `, after ${earlier} earlier role${earlier > 1 ? 's' : ''}`
                       : null}
@@ -104,7 +102,7 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                     {group.periodShort}, {group.location}
                   </p>
                   <ul className="mt-1 space-y-1.5 text-body text-[var(--muted-fg)]">
-                    {group.highlights.map((h) => (
+                    {latest.highlights.map((h) => (
                       <li key={h} className="relative pl-3.5">
                         <span
                           className="absolute top-[0.65rem] left-0 h-1 w-1 rounded-full bg-[var(--subtle)]"
@@ -116,14 +114,14 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                   </ul>
                   {hasMore ? (
                     <Link
-                      href={`/work#${group.anchor}`}
+                      href={`/work#${roleAnchor(latest)}`}
                       className="touch-target mt-1.5 -ml-2 inline-block rounded-lg px-2 py-1 text-small font-medium text-[var(--muted-fg)] tabular-nums transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
                     >
                       See all {group.highlightCount} points
                       <span className="sr-only"> for {group.company}</span>
                     </Link>
                   ) : null}
-                  <TechChipList items={group.tech} size="sm" className="mt-3" />
+                  <TechChipList items={latest.tech} size="sm" className="mt-3" />
                 </div>
               </DisclosurePanel>
             </li>

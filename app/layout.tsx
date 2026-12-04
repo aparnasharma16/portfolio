@@ -11,7 +11,9 @@ const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
   variable: '--font-hanken',
   display: 'swap',
-  style: ['normal', 'italic'],
+  // Upright only. Italic appears in one closing quote per page, so the browser's synthesized
+  // oblique covers it; shipping (and preloading) a second 35 KB face on every page does not pay.
+  style: ['normal'],
 });
 
 export const metadata: Metadata = {

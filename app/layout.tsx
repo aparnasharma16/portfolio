@@ -4,7 +4,6 @@ import { themeInitScript } from '@/lib/theme-init';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import { Hanken_Grotesk } from 'next/font/google';
-import Script from 'next/script';
 import './globals.css';
 
 const hankenGrotesk = Hanken_Grotesk({
@@ -40,17 +39,14 @@ export default function RootLayout({
         {/* Both schemes supported, so the browser themes the canvas before CSS loads.
             lib/theme.ts rewrites `content` to pin a scheme; CSS reads it from here. */}
         <meta name="color-scheme" content="light dark" suppressHydrationWarning />
-      </head>
-      <body className="flex min-h-full flex-col font-sans">
-        <Script
+        {/* Runs while the head parses, before first paint: applies a pinned theme to the
+            meta above and tags the OS. A plain inline script, so no client component. */}
+        <script
           id="document-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: themeInitScript + platformInitScript,
-          }}
+          dangerouslySetInnerHTML={{ __html: themeInitScript + platformInitScript }}
         />
-        {children}
-      </body>
+      </head>
+      <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );
 }

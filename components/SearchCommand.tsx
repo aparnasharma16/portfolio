@@ -1,16 +1,16 @@
 'use client';
 
 import { SearchIcon } from '@/components/icons';
-import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 
 const loadPalette = () => import('@/components/SearchPalette');
-const SearchPalette = dynamic(loadPalette, { ssr: false });
+const SearchPalette = lazy(loadPalette);
 
 /**
  * The search trigger and ⌘K / Ctrl K shortcut. The palette itself (commands, search
- * index, icons, dialog) is a separate chunk: fetched once the page is idle, or on first
- * hover/focus of the trigger, so it never competes with the first paint.
+ * index, icons, dialog) is a separate chunk, fetched only on a sign of intent: hovering
+ * or focusing the trigger, or pressing ⌘ / Ctrl (the first half of the shortcut). Visitors
+ * who never search never download it.
  */
 export function SearchCommand() {
   // `session` remounts the palette on every opening, so it starts with a fresh query
@@ -23,10 +23,11 @@ export function SearchCommand() {
     setOpen(true);
   }, []);
 
-  // ⌘K / Ctrl+K toggles the palette from anywhere.
+  // ⌘K / Ctrl+K toggles the palette from anywhere. The modifier alone warms the chunk.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (event.key === 'Meta' || event.key === 'Control') void loadPalette();
+      else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (open) setOpen(false);
         else openPalette();
@@ -35,17 +36,6 @@ export function SearchCommand() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, openPalette]);
-
-  // Warm the chunk once the browser is idle, so the first ⌘K opens instantly.
-  useEffect(() => {
-    const prefetch = () => void loadPalette();
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(prefetch, { timeout: 4000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = setTimeout(prefetch, 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <>
@@ -67,7 +57,9 @@ export function SearchCommand() {
       </button>
 
       {session > 0 ? (
-        <SearchPalette key={session} open={open} onClose={() => setOpen(false)} />
+        <Suspense>
+          <SearchPalette key={session} open={open} onClose={() => setOpen(false)} />
+        </Suspense>
       ) : null}
     </>
   );

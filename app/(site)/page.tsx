@@ -1,9 +1,6 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { CopyEmailButton, EmailPill } from '@/components/EmailPill';
-import {
-  HomeExperiencePreview,
-  type ExperiencePreviewItem,
-} from '@/components/HomeExperiencePreview';
+import { HomeExperiencePreview } from '@/components/HomeExperiencePreview';
 import { FileIcon, LinkedInIcon, MailIcon } from '@/components/icons';
 import { PageQuote } from '@/components/PageQuote';
 import { SocialLinks } from '@/components/SocialLinks';
@@ -16,16 +13,14 @@ import {
   education,
   experience,
   groupExperience,
-  type GroupedExperience,
   profile,
   sitePageQuotes,
   stack,
   publishedTestimonials,
 } from '@/lib/portfolio-data';
-import { roleAnchor } from '@/lib/anchors';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 
 const pageTitle = `${profile.name} — ${profile.title}`;
 
@@ -33,30 +28,6 @@ export const metadata: Metadata = pageMetadata({
   title: pageTitle,
   description: profile.valueProposition,
 });
-
-/** Highlights and tech shown per company; the rest are a link away on /work. */
-const PREVIEW_POINTS = 2;
-const PREVIEW_TECH = 6;
-
-/** Only the fields the client preview renders, so the page payload stays small. */
-function toPreview(group: GroupedExperience): ExperiencePreviewItem {
-  const latest = group.roles[0];
-  return {
-    company: group.company,
-    logo: group.logo,
-    location: group.location,
-    periodShort: group.periodShort,
-    current: group.current,
-    role: latest.role,
-    earlierRoles: group.roles.length - 1,
-    highlights: latest.highlights.slice(0, PREVIEW_POINTS),
-    highlightCount: latest.highlights.length,
-    anchor: roleAnchor(latest),
-    tech: latest.tech.slice(0, PREVIEW_TECH),
-  };
-}
-
-const experiencePreview = groupExperience(experience).slice(0, 3).map(toPreview);
 
 export default function HomePage() {
   return (
@@ -67,7 +38,10 @@ export default function HomePage() {
       </MotionReveal>
 
       <div className="mt-16 space-y-16">
-        <HomeExperiencePreview items={experiencePreview} education={education} />
+        <HomeExperiencePreview
+          groups={groupExperience(experience).slice(0, 3)}
+          education={education}
+        />
         <StackPreview groups={stack} href="/impact#stack" />
         <TestimonialsPreview items={publishedTestimonials} href="/impact#testimonials" />
         <ContactCard />
@@ -78,23 +52,31 @@ export default function HomePage() {
   );
 }
 
+const { props: avatar } = getImageProps({
+  src: profile.avatarPath,
+  // Decorative: the name is the heading right beside it.
+  alt: '',
+  // Fixed 56px circle: a 1x/2x srcset picks the same files as `fill` + `sizes="56px"`.
+  width: 56,
+  height: 56,
+  className: 'absolute inset-0 h-full w-full object-cover object-top',
+  // Above the fold, so never lazy; but it's a small avatar, not the LCP element
+  // (the headline is), so it doesn't take a high-priority preload.
+  loading: 'eager',
+});
+
 function Hero() {
   return (
     <header>
       <div className="flex items-center gap-3.5">
         <div className="relative shrink-0">
           <div className="relative h-14 w-14 overflow-hidden rounded-full border border-[var(--border)]">
-            <Image
-              src={profile.avatarPath}
-              // Decorative: the name is the heading right beside it.
-              alt=""
-              fill
-              sizes="56px"
-              className="object-cover object-top"
-              // Above the fold, so never lazy; but it's a small avatar, not the LCP element
-              // (the headline is), so it doesn't take a high-priority preload.
-              loading="eager"
-            />
+            {/* A plain <img> from `getImageProps`: same optimised output as <Image>, but
+                rendered on the server with no client component. The <picture> keeps React
+                from adding a preload for it, which every prefetch of this page would fetch. */}
+            <picture>
+              <img {...avatar} alt="" />
+            </picture>
           </div>
           <span
             className="absolute -right-0.5 -bottom-0.5 flex rounded-full ring-2 ring-[var(--background)]"

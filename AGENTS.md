@@ -65,7 +65,8 @@ publishing.
   - Icons: `components/icons.tsx` (no one-off inline SVG components in pages).
   - Section headings with a "View all" link: `SectionHeading` + `ViewAllLink`.
   - Tech and skill pills: `TechChip` / `TechChipList`. Add missing brand glyphs there.
-  - Expandable rows: `Disclosure` + `useDisclosureSet` (with `ExpandAllButton`). Bullets: `BulletList`.
+  - Expandable rows: `Disclosure` inside a `DisclosureGroup` (with `ExpandAllButton`); custom rows
+    compose `DisclosureTrigger` + `DisclosurePanel`. Bullets: `BulletList`.
   - Page chrome (header, footer, dock, toast): `SiteShell`. Theme state: `lib/theme.ts` (`useIsDark`,
     `toggleTheme`); style per theme with the `dark:` variant, never a JS-applied class.
   - Confirmations: `showToast()` from `components/Toast.tsx` (one shared region; never render a second one).
@@ -81,6 +82,10 @@ publishing.
   `--border`, `--status`, …). Do not hardcode hex colors in components; add a token instead.
 - **Accessibility:** decorative visuals get `aria-hidden`; icon-only links need `aria-label`;
   interactive disclosure uses `aria-expanded` and `aria-controls`.
+- **Keep `'use client'` at the leaves.** Lists, rows, and cards stay server components; pass
+  server-rendered content into small client parts as children, and style open/active states
+  from attributes (`aria-expanded`, `has-[…]`) rather than client state. Prefer `getImageProps`
+  - `<img>` over `next/image`'s `<Image>`, and plain elements over `next/script` and `next/dynamic`.
 - **Delete dead code** when replacing a component. No unused exports or files.
 - Before finishing: `npm run format`, `npm run lint`, `npx tsc --noEmit`, and `npm run build`
   must all pass.

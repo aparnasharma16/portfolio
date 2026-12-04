@@ -1,3 +1,4 @@
+import { SiteShell } from '@/components/SiteShell';
 import { profile } from '@/lib/portfolio-data';
 import { platformInitScript } from '@/lib/platform-init';
 import { themeInitScript } from '@/lib/theme-init';
@@ -47,7 +48,7 @@ export default function RootLayout({
             __html: themeInitScript + platformInitScript,
           }}
         />
-        {children}
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

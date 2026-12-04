@@ -10,6 +10,8 @@ const longCache = 'public, max-age=2592000, stale-while-revalidate=86400';
 const dailyRevalidate = 'public, max-age=86400, must-revalidate';
 
 const nextConfig: NextConfig = {
+  // Drop the `X-Powered-By: Next.js` header from every response: bytes on each request, no use.
+  poweredByHeader: false,
   // Every route is static. With Cache Components and cached navigations, the client router
   // seeds its segment cache from the first page's HTML, so the first prefetch doesn't
   // re-download the root layout, and returning to a visited page needs no request.

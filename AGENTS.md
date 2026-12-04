@@ -72,6 +72,8 @@ publishing.
   - Hover labels on icon-only controls: `IconTooltip`. Overlays: native `<dialog>` / `popover`.
   - Social links: `SocialLinks`. Logos: `CompanyLogo` (has a monogram fallback).
   - Status dot and badge: `StatusDot` / `StatusBadge`.
+  - Internal links: `IntentLink` (prefetches on hover, focus, or touch, not on scroll into
+    view). Use it instead of importing `next/link` directly.
   - Buttons: `ButtonLink`. Page intros: `PageHeader`. Section titles: `SectionIntro` (full
     sections) or `SectionHeading` (previews with a "View all").
   - Motion: `components/SubtleMotion.tsx`. Every animation must respect reduced motion.

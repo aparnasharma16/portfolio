@@ -1,6 +1,6 @@
+import { IntentLink } from '@/components/IntentLink';
 import { SocialLinks } from '@/components/SocialLinks';
 import { currentRole, profile, siteNav } from '@/lib/portfolio-data';
-import Link from 'next/link';
 
 const linkClass =
   'touch-target text-small text-[var(--muted-fg)] transition-colors hover:text-[var(--foreground)]';
@@ -30,9 +30,9 @@ export function SiteFooter() {
               <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {siteNav.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className={linkClass}>
+                    <IntentLink href={item.href} className={linkClass}>
                       {item.label}
-                    </Link>
+                    </IntentLink>
                   </li>
                 ))}
               </ul>

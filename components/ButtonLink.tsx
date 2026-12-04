@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/IntentLink';
 import type { ReactNode } from 'react';
 
 const base =
@@ -34,9 +34,9 @@ export function ButtonLink({
 
   if (href.startsWith('/') && !external && !download) {
     return (
-      <Link href={href} className={className}>
+      <IntentLink href={href} className={className}>
         {children}
-      </Link>
+      </IntentLink>
     );
   }
 

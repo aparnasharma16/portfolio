@@ -785,3 +785,8 @@ export const siteNav = [
 ] as const;
 
 export type SiteNavHref = (typeof siteNav)[number]['href'];
+
+export type NavLink = { href: SiteNavHref; label: string };
+
+/** Just what the header and dock render; search keywords stay out of the page payload. */
+export const primaryNav: readonly NavLink[] = siteNav.map(({ href, label }) => ({ href, label }));

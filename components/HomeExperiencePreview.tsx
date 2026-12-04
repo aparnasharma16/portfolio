@@ -2,12 +2,10 @@
 
 import { CompanyLogo } from '@/components/CompanyLogo';
 import { ChevronIndicator, DisclosurePanel } from '@/components/Disclosure';
+import { IntentLink } from '@/components/IntentLink';
 import { SectionHeading } from '@/components/SectionHeading';
 import { StatusBadge } from '@/components/StatusDot';
 import { TechChipList } from '@/components/TechChip';
-import { roleAnchor } from '@/lib/anchors';
-import type { GroupedExperience } from '@/lib/portfolio-data';
-import Link from 'next/link';
 import { useId, useState } from 'react';
 
 type Education = {
@@ -17,16 +15,35 @@ type Education = {
   readonly years: string;
 };
 
-/** Highlights shown per role; the rest are a link away on /work. */
-const PREVIEW_POINTS = 2;
+/**
+ * One company row, trimmed on the server to what the preview shows, so the page payload
+ * doesn't carry every role and highlight that /work already has.
+ */
+export type ExperiencePreviewItem = {
+  company: string;
+  logo?: string;
+  location: string;
+  periodShort: string;
+  current?: boolean;
+  /** Title of the most recent role. */
+  role: string;
+  /** Roles held at this company before the most recent one. */
+  earlierRoles: number;
+  /** The first few highlights of the most recent role. */
+  highlights: string[];
+  /** How many highlights that role has in total on /work. */
+  highlightCount: number;
+  /** That role's anchor on /work. */
+  anchor: string;
+  tech: string[];
+};
 
 type Props = {
-  /** Roles already grouped by company (`groupExperience`), done on the server. */
-  groups: GroupedExperience[];
+  items: ExperiencePreviewItem[];
   education?: Education;
 };
 
-export function HomeExperiencePreview({ groups: grouped, education }: Props) {
+export function HomeExperiencePreview({ items, education }: Props) {
   const [expanded, setExpanded] = useState<number | null>(0);
   const baseId = useId();
 
@@ -41,15 +58,14 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
       <ol className="relative mt-5">
         {/* timeline rail */}
         <span className="absolute top-4 bottom-4 left-4 w-px bg-[var(--border)]" aria-hidden />
-        {grouped.map((group, i) => {
+        {items.map((group, i) => {
           const isOpen = expanded === i;
           const panelId = `${baseId}-panel-${i}`;
-          const latest = group.roles[0];
           // Promotions share one row; say so, since the dates span every role.
-          const earlier = group.roles.length - 1;
-          const hasMore = latest.highlights.length > PREVIEW_POINTS;
+          const earlier = group.earlierRoles;
+          const hasMore = group.highlightCount > group.highlights.length;
           return (
-            <li key={`${group.company}-${group.period}`} className="relative">
+            <li key={`${group.company}-${group.periodShort}`} className="relative">
               <button
                 type="button"
                 onClick={() => setExpanded(isOpen ? null : i)}
@@ -68,7 +84,7 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                     {group.current ? <StatusBadge>Current</StatusBadge> : null}
                   </span>
                   <span className="mt-0.5 block text-small text-[var(--muted-fg)]">
-                    {latest.role}
+                    {group.role}
                     {earlier > 0
                       ? `, after ${earlier} earlier role${earlier > 1 ? 's' : ''}`
                       : null}
@@ -88,7 +104,7 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                     {group.periodShort}, {group.location}
                   </p>
                   <ul className="mt-1 space-y-1.5 text-body text-[var(--muted-fg)]">
-                    {latest.highlights.slice(0, PREVIEW_POINTS).map((h) => (
+                    {group.highlights.map((h) => (
                       <li key={h} className="relative pl-3.5">
                         <span
                           className="absolute top-[0.65rem] left-0 h-1 w-1 rounded-full bg-[var(--subtle)]"
@@ -99,15 +115,15 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                     ))}
                   </ul>
                   {hasMore ? (
-                    <Link
-                      href={`/work#${roleAnchor(latest)}`}
+                    <IntentLink
+                      href={`/work#${group.anchor}`}
                       className="touch-target mt-1.5 -ml-2 inline-block rounded-lg px-2 py-1 text-small font-medium text-[var(--muted-fg)] tabular-nums transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
                     >
-                      See all {latest.highlights.length} points
+                      See all {group.highlightCount} points
                       <span className="sr-only"> for {group.company}</span>
-                    </Link>
+                    </IntentLink>
                   ) : null}
-                  <TechChipList items={latest.tech.slice(0, 6)} size="sm" className="mt-3" />
+                  <TechChipList items={group.tech} size="sm" className="mt-3" />
                 </div>
               </DisclosurePanel>
             </li>

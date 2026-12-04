@@ -1,10 +1,10 @@
 'use client';
 
+import { IntentLink } from '@/components/IntentLink';
 import { isActivePath } from '@/components/navIcons';
 import { SearchCommand } from '@/components/SearchCommand';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import type { siteNav } from '@/lib/portfolio-data';
-import Link from 'next/link';
+import type { NavLink } from '@/lib/portfolio-data';
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 
@@ -33,7 +33,7 @@ function useScrolledFallback() {
  * Top bar. Desktop shows the primary nav inline; on mobile the nav lives in the
  * bottom `MobileDock`, so the bar only carries the name, search, and theme.
  */
-export function SiteHeader({ name, nav }: { name: string; nav: typeof siteNav }) {
+export function SiteHeader({ name, nav }: { name: string; nav: readonly NavLink[] }) {
   const pathname = usePathname();
   const scrolled = useScrolledFallback();
 
@@ -49,15 +49,18 @@ export function SiteHeader({ name, nav }: { name: string; nav: typeof siteNav })
       />
       <div className="mx-auto flex h-14 max-w-2xl items-center gap-4 px-5">
         {/* Mobile brand on every page, so the bar looks the same across routes. */}
-        <Link href="/" className="touch-target text-subheading text-[var(--foreground)] sm:hidden">
+        <IntentLink
+          href="/"
+          className="touch-target text-subheading text-[var(--foreground)] sm:hidden"
+        >
           {name}
-        </Link>
+        </IntentLink>
 
         <nav className="nav-underline relative hidden items-center sm:flex" aria-label="Primary">
           {nav.map((item) => {
             const active = isActivePath(pathname, item.href);
             return (
-              <Link
+              <IntentLink
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
@@ -76,7 +79,7 @@ export function SiteHeader({ name, nav }: { name: string; nav: typeof siteNav })
                     aria-hidden
                   />
                 ) : null}
-              </Link>
+              </IntentLink>
             );
           })}
         </nav>

@@ -1,10 +1,10 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { HomeIcon } from '@/components/icons';
+import { IntentLink } from '@/components/IntentLink';
 import { SiteShell } from '@/components/SiteShell';
 import { siteNav } from '@/lib/portfolio-data';
 import { titleFor } from '@/lib/metadata';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 export const metadata: Metadata = { title: titleFor('Page not found') };
 
@@ -29,12 +29,12 @@ export default function NotFound() {
             .filter((item) => item.href !== '/')
             .map((item) => (
               <li key={item.href}>
-                <Link
+                <IntentLink
                   href={item.href}
                   className="touch-target text-[var(--muted-fg)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--foreground)] hover:decoration-[var(--accent-ink)]"
                 >
                   {item.label}
-                </Link>
+                </IntentLink>
               </li>
             ))}
         </ul>

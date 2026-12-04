@@ -1,5 +1,5 @@
 import { ChevronRightIcon } from '@/components/icons';
-import Link from 'next/link';
+import { IntentLink } from '@/components/IntentLink';
 
 export type ViewAllAction = {
   href: string;
@@ -16,7 +16,7 @@ export type ViewAllAction = {
 /** The single "see more" affordance used by every preview section. */
 export function ViewAllLink({ href, subject, count, unit = subject, label }: ViewAllAction) {
   return (
-    <Link
+    <IntentLink
       href={href}
       aria-label={label ?? (count ? `View all ${count} ${subject}` : `View all ${subject}`)}
       className="group touch-target inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--border)] pr-2 pl-3 text-caption font-medium text-[var(--muted-fg)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--secondary)] hover:text-[var(--accent-ink)] print:hidden"
@@ -32,6 +32,6 @@ export function ViewAllLink({ href, subject, count, unit = subject, label }: Vie
         'View all'
       )}
       <ChevronRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
-    </Link>
+    </IntentLink>
   );
 }

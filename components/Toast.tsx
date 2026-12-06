@@ -8,6 +8,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
  * confirmation shows and is announced from the same place. Call `showToast` from anywhere.
  */
 type ToastState = { message: string; visible: boolean };
+type ToastKind = 'success' | 'error';
 
 const DURATION = 2000;
 let state: ToastState = { message: '', visible: false };
@@ -24,14 +25,26 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+// Anything else that wants to react to confirmations (Mini-me cheers on success).
+const shownListeners = new Set<(kind: ToastKind) => void>();
+
+/** Run `listener` whenever a toast is shown; returns the unsubscribe function. */
+export function onToastShown(listener: (kind: ToastKind) => void) {
+  shownListeners.add(listener);
+  return () => {
+    shownListeners.delete(listener);
+  };
+}
+
 const serverState: ToastState = { message: '', visible: false };
 
 type AriaNotifyDocument = Document & { ariaNotify?: (message: string) => void };
 
-/** Show a short confirmation; it hides itself after two seconds. */
-export function showToast(message: string) {
+/** Show a short confirmation (or `'error'` notice); it hides itself after two seconds. */
+export function showToast(message: string, kind: ToastKind = 'success') {
   window.clearTimeout(timer);
   setState({ message, visible: true });
+  shownListeners.forEach((listener) => listener(kind));
   // Screen readers: ariaNotify where supported; otherwise the region's live text announces it.
   (document as AriaNotifyDocument).ariaNotify?.(message);
   timer = window.setTimeout(() => setState({ ...state, visible: false }), DURATION);

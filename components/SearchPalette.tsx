@@ -9,6 +9,7 @@ import {
   LinkedInIcon,
   MoonIcon,
   SearchIcon,
+  ShirtIcon,
   SunIcon,
   TerminalIcon,
   TrendingUpIcon,
@@ -19,7 +20,8 @@ import { TechGlyph } from '@/components/TechChip';
 import { openTerminal } from '@/components/TerminalLauncher';
 import { showToast } from '@/components/Toast';
 import { addLightDismissFallback } from '@/lib/dialog';
-import { profile, siteNav } from '@/lib/portfolio-data';
+import { changeOutfit } from '@/lib/mini-me';
+import { miniMe, profile, siteNav } from '@/lib/portfolio-data';
 import { contentIndex, type ContentGroup } from '@/lib/search-index';
 import { toggleTheme, useIsDark } from '@/lib/theme';
 import { usePathname, useRouter } from 'next/navigation';
@@ -177,7 +179,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
             await navigator.clipboard.writeText(profile.links.emailDisplay);
             showToast('Email copied');
           } catch {
-            showToast('Copy failed. Use the email link instead');
+            showToast('Copy failed. Use the email link instead', 'error');
           }
         },
       },
@@ -215,6 +217,26 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
         keywords: ['terminal', 'cli', 'console', 'shell', 'command line'],
         icon: <TerminalIcon className={iconClass} />,
         run: openTerminal,
+      },
+      {
+        id: 'outfit',
+        group: 'Actions',
+        title: miniMe.changeOutfit.title,
+        description: miniMe.changeOutfit.description,
+        keywords: [
+          'outfit',
+          'change',
+          'dress',
+          'clothes',
+          'wardrobe',
+          'look',
+          'style',
+          'mini',
+          'avatar',
+          'twirl',
+        ],
+        icon: <ShirtIcon className={iconClass} />,
+        run: () => changeOutfit(),
       },
       {
         id: 'linkedin',

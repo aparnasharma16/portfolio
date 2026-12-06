@@ -700,6 +700,63 @@ export const hobbies: Hobby[] = [
   { label: 'Travel', icon: 'travel' },
 ];
 
+/**
+ * What the mini avatar (`MiniMe`) says. Tapping her shows the next line: a page line first,
+ * then the tips. While idle she does one of her hobbies (those listed in `hobbies` that she
+ * has an animation for) and says the matching line when tapped mid-hobby. Her outfits and
+ * what she says when changing live in `components/miniMeWardrobe.ts`.
+ */
+export const miniMe = {
+  greeting: `Hi, I’m ${profile.name.split(' ')[0]}!`,
+  /** The ⌘K action that changes her outfit. */
+  changeOutfit: {
+    title: `Change Mini ${profile.name.split(' ')[0]}’s outfit`,
+    description: 'She twirls into the next look',
+  },
+  pages: {
+    '/': 'Welcome! Have a look around.',
+    '/work': 'Here’s where I’ve worked.',
+    '/impact': 'A few things I’m proud of.',
+    '/hobbies': 'My favourite page, honestly.',
+    '/resume': 'The PDF is right here.',
+    '/blog': 'Notes and write-ups.',
+  } as Record<string, string>,
+  tips: [
+    'Drag me onto any heading.',
+    'Tap me three times for a new outfit.',
+    'Press ` to open my terminal.',
+    'Swipe past me fast. I dare you.',
+    'Throw me up to the top bar. I’ll hang on.',
+  ],
+  /** Hanging from the header's bottom line. */
+  hang: {
+    grab: ['Got it!', 'Hanging around.', 'Wheee!'],
+    tired: 'My arms are tired.',
+  },
+  /** Moves she does when left alone, besides her hobbies. */
+  moves: {
+    dance: 'Nobody’s watching, right?',
+    stretch: 'Big stretch.',
+  },
+  /** Reactions to what the visitor does on the site. */
+  reactions: {
+    dark: 'Who turned off the lights?',
+    light: 'Too bright!',
+    back: 'Oh, you’re back!',
+  },
+  /** When a fast swipe of the cursor knocks her over. */
+  pushed: ['Hey!', 'Whoa!', 'Rude.', 'I was standing here!'],
+  activities: {
+    coffee: 'Coffee break.',
+    music: 'Good song, this one.',
+    painting: 'Just a little painting.',
+    reading: 'One more chapter.',
+    cooking: 'Something’s cooking.',
+    travel: 'Say cheese!',
+    drives: 'Road trip!',
+  } satisfies Partial<Record<HobbyIconKey, string>>,
+} as const;
+
 export type Testimonial = {
   quote: string;
   name: string;

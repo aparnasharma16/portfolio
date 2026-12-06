@@ -1,3 +1,4 @@
+import { MiniMe } from '@/components/MiniMe';
 import { MobileDock } from '@/components/MobileDock';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -8,7 +9,7 @@ import { ViewTransition, type ReactNode } from 'react';
 
 /**
  * Page chrome shared by every route: skip link, header, footer, the mobile dock, the toast,
- * and the terminal's launcher (the terminal itself loads only when opened).
+ * the terminal's launcher (the terminal itself loads only when opened), and the mini avatar.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -24,13 +25,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
           recently visited routes mounted but hidden, so a per-page id would repeat. */}
       <div id="main" className="flex-1">
         {/* Route changes cross-fade the page content (the `.page` rules in globals.css);
-            the header, footer, and dock stay put. Browser back/forward doesn't animate. */}
-        <ViewTransition default="page">{children}</ViewTransition>
+            the header, footer, and dock stay put. Browser back/forward doesn't animate, and
+            neither do dock taps (`instant`): on phones the snapshot the fade needs costs more
+            than the fade is worth, so tabs swap at once, as native tab bars do. */}
+        <ViewTransition default={{ instant: 'none', default: 'page' }}>{children}</ViewTransition>
       </div>
       <SiteFooter />
       <MobileDock nav={primaryNav} />
       <ToastRegion />
       <TerminalLauncher />
+      <MiniMe />
     </div>
   );
 }

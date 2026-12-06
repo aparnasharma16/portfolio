@@ -19,7 +19,7 @@ export function CopyButton({ text, copiedMessage, failedMessage, ...props }: Cop
       await navigator.clipboard.writeText(text);
       showToast(copiedMessage);
     } catch {
-      showToast(failedMessage);
+      showToast(failedMessage, 'error');
     }
   }
 

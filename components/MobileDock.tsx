@@ -10,8 +10,12 @@ import { useState, type CSSProperties } from 'react';
  * Floating bottom navigation for small screens: thumb-reachable, always visible, every
  * tab labelled (icons alone are ambiguous), and the active tab's pill slides between items.
  * Every tab prefetches up front (touch has no hover to signal intent), and the pill moves on
- * tap rather than when the new page arrives, so a tap always answers at once.
+ * tap rather than when the new page arrives, and the page swaps without a cross-fade, so a
+ * tap always answers at once.
  */
+/** Dock taps skip the page cross-fade (see SiteShell). */
+const INSTANT = ['instant'];
+
 export function MobileDock({ nav }: { nav: readonly NavLink[] }) {
   const pathname = usePathname();
   // The tapped tab, until the route changes; then the pathname is the truth again.
@@ -47,6 +51,7 @@ export function MobileDock({ nav }: { nav: readonly NavLink[] }) {
               <IntentLink
                 eager
                 href={item.href}
+                transitionTypes={INSTANT}
                 aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
                 onClick={() => setTapped({ href: item.href, from: pathname })}
                 className={`relative flex h-12 w-(--tab) touch-manipulation flex-col items-center justify-center gap-1 rounded-full text-micro leading-none font-medium transition-colors ${

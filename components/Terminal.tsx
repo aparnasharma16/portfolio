@@ -1,8 +1,9 @@
 'use client';
 
 import { IconTooltip } from '@/components/IconTooltip';
-import { CloseIcon } from '@/components/icons';
+import { CheckIcon, CloseIcon, CopyIcon } from '@/components/icons';
 import { socialLinks } from '@/components/SocialLinks';
+import { showToast } from '@/components/Toast';
 import { addLightDismissFallback } from '@/lib/dialog';
 import {
   caseStudies,
@@ -18,8 +19,8 @@ import { toggleTheme } from '@/lib/theme';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-const host = profile.name.split(/\s+/)[0].toLowerCase();
-const PROMPT = `guest@${host}:~$`;
+const USER = 'guest';
+const HOST = profile.name.split(/\s+/)[0].toLowerCase();
 
 /** Commands offered as one-tap suggestions (the welcome line and the phone chip row). */
 const suggestions = ['about', 'experience', 'projects', 'impact', 'skills', 'contact'] as const;
@@ -31,6 +32,8 @@ type Context = {
   clear: () => void;
   close: () => void;
   navigate: (href: string) => void;
+  history: readonly string[];
+  welcome: () => void;
 };
 
 type CommandDef = {
@@ -38,10 +41,26 @@ type CommandDef = {
   aliases?: readonly string[];
   /** Completions for the first argument (`open`, `cat`). */
   args?: readonly string[];
+  /** Left out of `help`: small extras people find by trying. */
+  hidden?: boolean;
   run: (args: string[], context: Context) => ReactNode;
 };
 
 /* ---------- Output building blocks ---------- */
+
+/** The prompt, coloured part by part like a real shell. */
+function Prompt() {
+  return (
+    <span className="shrink-0 whitespace-pre select-none" aria-hidden>
+      <span className="text-[var(--terminal-accent)]">{USER}</span>
+      <span className="text-[var(--terminal-muted)]">@</span>
+      <span className="text-[var(--terminal-accent)]">{HOST}</span>
+      <span className="text-[var(--terminal-muted)]">:</span>
+      <span className="text-[var(--terminal-heading)]">~</span>
+      <span className="text-[var(--terminal-muted)]">$ </span>
+    </span>
+  );
+}
 
 /** A command name you can click to run, as it appears in output. */
 function Cmd({ name, run }: { name: string; run: (line: string) => void }) {
@@ -49,7 +68,7 @@ function Cmd({ name, run }: { name: string; run: (line: string) => void }) {
     <button
       type="button"
       onClick={() => run(name)}
-      className="rounded-sm text-[var(--terminal-accent)] underline decoration-[var(--terminal-border)] underline-offset-4 hover:decoration-[var(--terminal-accent)]"
+      className="rounded-sm text-[var(--terminal-accent)] underline decoration-[var(--terminal-border)] underline-offset-4 transition-colors hover:decoration-[var(--terminal-accent)]"
     >
       {name}
     </button>
@@ -65,7 +84,25 @@ function Muted({ children }: { children: ReactNode }) {
 }
 
 function Strong({ children }: { children: ReactNode }) {
-  return <span className="font-semibold text-[var(--terminal-fg)]">{children}</span>;
+  return <span className="font-semibold text-[var(--terminal-strong)]">{children}</span>;
+}
+
+function Heading({ children }: { children: ReactNode }) {
+  return <span className="font-semibold text-[var(--terminal-heading)]">{children}</span>;
+}
+
+function Metric({ children }: { children: ReactNode }) {
+  return (
+    <span className="font-semibold text-[var(--terminal-metric)] tabular-nums">{children}</span>
+  );
+}
+
+function Ok({ children }: { children: ReactNode }) {
+  return (
+    <p>
+      <span className="text-[var(--terminal-success)]">✓</span> {children}
+    </p>
+  );
 }
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -73,7 +110,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   return (
     <a
       href={href}
-      className="text-[var(--terminal-accent)] underline decoration-[var(--terminal-border)] underline-offset-4 hover:decoration-[var(--terminal-accent)]"
+      className="text-[var(--terminal-accent)] underline decoration-[var(--terminal-border)] underline-offset-4 transition-colors hover:decoration-[var(--terminal-accent)]"
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
       {children}
@@ -81,14 +118,21 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   );
 }
 
-/** Two columns that wrap to one on narrow screens: a label and its value. */
-function Rows({ rows }: { rows: readonly [ReactNode, ReactNode][] }) {
+/** Label and value columns that stack on narrow screens. */
+function Rows({
+  rows,
+  columns = 'sm:grid-cols-[minmax(0,1fr)_auto]',
+}: {
+  rows: readonly [ReactNode, ReactNode][];
+  /** The grid template from `sm` up (a fixed label width, or label then right-aligned value). */
+  columns?: string;
+}) {
   return (
-    <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <dl className={`grid gap-x-6 gap-y-1 ${columns}`}>
       {rows.map(([label, value], index) => (
         <div key={index} className="contents">
           <dt className="min-w-0">{label}</dt>
-          <dd className="mb-1 text-[var(--terminal-muted)] tabular-nums sm:mb-0">{value}</dd>
+          <dd className="mb-1 min-w-0 text-[var(--terminal-muted)] sm:mb-0">{value}</dd>
         </div>
       ))}
     </dl>
@@ -102,6 +146,8 @@ const pageTargets = Object.fromEntries(
 );
 const socialTargets = Object.fromEntries(socialLinks.map((link) => [link.key, link.href]));
 const openTargets = [...Object.keys(pageTargets), ...Object.keys(socialTargets), 'email'];
+const role = currentRole ? `${profile.title} at ${currentRole.company}` : profile.title;
+const labelColumn = 'sm:grid-cols-[7.5rem_minmax(0,1fr)]';
 
 const commands: Record<string, CommandDef> = {
   help: {
@@ -109,34 +155,60 @@ const commands: Record<string, CommandDef> = {
     run: (_, { run }) => (
       <Out>
         <Rows
-          rows={Object.entries(commands).map(([name, command]) => [
-            <Cmd key={name} name={name} run={run} />,
-            command.summary,
-          ])}
+          columns="sm:grid-cols-[8rem_minmax(0,1fr)]"
+          rows={Object.entries(commands)
+            .filter(([, command]) => !command.hidden)
+            .map(([name, command]) => [<Cmd key={name} name={name} run={run} />, command.summary])}
         />
         <p>
-          <Muted>Tab completes, ↑ and ↓ step through history, Ctrl+L clears, Esc closes.</Muted>
+          <Muted>
+            Tab or → accepts the grey suggestion, ↑ and ↓ step through history, Ctrl+L clears, Esc
+            closes.
+          </Muted>
         </p>
       </Out>
     ),
   },
   about: {
-    summary: 'Who I am',
-    aliases: ['whoami'],
+    summary: 'Who I am, at a glance',
+    aliases: ['neofetch'],
     run: () => (
       <Out>
         <p>
-          <Strong>{profile.name}</Strong>
+          <span className="text-[var(--terminal-accent)]">{USER}</span>
+          <Muted>@</Muted>
+          <span className="text-[var(--terminal-accent)]">{HOST}</span>
           <br />
-          <Muted>
-            {profile.title}
-            {currentRole ? ` at ${currentRole.company}` : null}, {profile.location}
-          </Muted>
+          <Muted>{'─'.repeat(USER.length + HOST.length + 1)}</Muted>
         </p>
+        <Rows
+          columns={labelColumn}
+          rows={[
+            [<Heading key="h">Name</Heading>, <Strong key="v">{profile.name}</Strong>],
+            [<Heading key="h">Role</Heading>, role],
+            [<Heading key="h">Location</Heading>, profile.location],
+            [
+              <Heading key="h">Experience</Heading>,
+              <span key="v">
+                <Metric>{profile.experienceYears}</Metric> years
+              </span>,
+            ],
+            [
+              <Heading key="h">Stack</Heading>,
+              stack
+                .find((group) => group.id === 'frontend')
+                ?.items.slice(0, 4)
+                .join(', '),
+            ],
+            [
+              <Heading key="h">Status</Heading>,
+              <span key="v" className="text-[var(--terminal-success)]">
+                ● {profile.availabilityLabel}
+              </span>,
+            ],
+          ]}
+        />
         <p>{profile.subhead}</p>
-        <p>
-          <Muted>{profile.availabilityNote}</Muted>
-        </p>
       </Out>
     ),
   },
@@ -149,9 +221,20 @@ const commands: Record<string, CommandDef> = {
           <div key={group.company}>
             <p>
               <Strong>{group.company}</Strong>
-              {group.current ? <Muted> (current)</Muted> : null}
+              {group.current ? (
+                <span className="text-[var(--terminal-success)]"> ● current</span>
+              ) : group.duration ? (
+                <Muted> {group.duration}</Muted>
+              ) : null}
             </p>
-            <Rows rows={group.roles.map((role) => [role.role, role.periodShort])} />
+            <Rows
+              rows={group.roles.map((item) => [
+                item.role,
+                <span key="p" className="tabular-nums">
+                  {item.periodShort}
+                </span>,
+              ])}
+            />
           </div>
         ))}
       </Out>
@@ -165,11 +248,11 @@ const commands: Record<string, CommandDef> = {
         {caseStudies.map((study) => (
           <div key={study.title}>
             <p>
-              <Strong>{study.title}</Strong>
+              <Heading>{study.title}</Heading>
             </p>
             <p>
               <Muted>
-                {study.company}, {study.period}
+                {study.company}, <span className="tabular-nums">{study.period}</span>
               </Muted>
             </p>
             <p className="mt-1">{study.outcome}</p>
@@ -184,13 +267,14 @@ const commands: Record<string, CommandDef> = {
     run: () => (
       <Out>
         {featuredWins.map((win) => (
-          <div key={win.title}>
-            <p>
-              <Strong>{win.metric}</Strong> {win.title.toLowerCase()}
-            </p>
-            <p>
-              <Muted>{win.summary}</Muted>
-            </p>
+          <div key={win.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3">
+            <Metric>{win.metric}</Metric>
+            <div>
+              <Strong>{win.title}</Strong>
+              <p>
+                <Muted>{win.summary}</Muted>
+              </p>
+            </div>
           </div>
         ))}
       </Out>
@@ -204,11 +288,9 @@ const commands: Record<string, CommandDef> = {
         {stack.map((group) => (
           <div key={group.id}>
             <p>
-              <Strong>{group.title}</Strong>
+              <Heading>{group.title}</Heading>
             </p>
-            <p>
-              <Muted>{group.items.join(', ')}</Muted>
-            </p>
+            <p>{group.items.join(', ')}</p>
           </div>
         ))}
       </Out>
@@ -218,18 +300,19 @@ const commands: Record<string, CommandDef> = {
     summary: 'Email and profiles',
     run: () => (
       <Rows
+        columns={labelColumn}
         rows={[
           [
-            'Email',
-            <ExternalLink key="email" href={profile.links.email}>
+            <Heading key="h">Email</Heading>,
+            <ExternalLink key="v" href={profile.links.email}>
               {profile.links.emailDisplay}
             </ExternalLink>,
           ],
           ...socialLinks.map(
             (link) =>
               [
-                link.label,
-                <ExternalLink key={link.key} href={link.href}>
+                <Heading key="h">{link.label}</Heading>,
+                <ExternalLink key="v" href={link.href}>
                   {link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
                 </ExternalLink>,
               ] as [ReactNode, ReactNode]
@@ -243,12 +326,12 @@ const commands: Record<string, CommandDef> = {
     run: () => {
       window.open(profile.resumePdfPath, '_blank', 'noopener,noreferrer');
       return (
-        <p>
+        <Ok>
           Opening the resume in a new tab.{' '}
           <Muted>
             Blocked? <ExternalLink href={profile.resumePdfPath}>Open it here</ExternalLink>.
           </Muted>
-        </p>
+        </Ok>
       );
     },
   },
@@ -263,11 +346,11 @@ const commands: Record<string, CommandDef> = {
       }
       if (key === 'email') {
         window.location.href = profile.links.email;
-        return <p>Opening your mail app.</p>;
+        return <Ok>Opening your mail app.</Ok>;
       }
       if (key && key in socialTargets) {
         window.open(socialTargets[key], '_blank', 'noopener,noreferrer');
-        return <p>Opening {key} in a new tab.</p>;
+        return <Ok>Opening {key} in a new tab.</Ok>;
       }
       return (
         <p>
@@ -305,11 +388,27 @@ const commands: Record<string, CommandDef> = {
       );
     },
   },
+  history: {
+    summary: 'Commands you have run',
+    run: (_, { history }) =>
+      history.length ? (
+        <ol className="grid grid-cols-[2.5rem_minmax(0,1fr)]">
+          {history.map((line, index) => (
+            <li key={index} className="contents">
+              <Muted>{index + 1}</Muted>
+              <span className="break-words">{line}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <Muted>No history yet.</Muted>
+      ),
+  },
   theme: {
-    summary: 'Switch light and dark',
+    summary: 'Switch the site between light and dark',
     run: () => {
       toggleTheme();
-      return <Muted>Theme switched.</Muted>;
+      return <Ok>Site theme switched.</Ok>;
     },
   },
   clear: {
@@ -326,6 +425,56 @@ const commands: Record<string, CommandDef> = {
       return null;
     },
   },
+  /* Small extras: not listed in `help`, found by trying. */
+  hi: {
+    summary: 'Say hello',
+    aliases: ['hello', 'hey'],
+    hidden: true,
+    run: (_, { run }) => (
+      <p>
+        Hi, thanks for stopping by. Start with <Cmd name="about" run={run} />, or say hello for real
+        with <Cmd name="contact" run={run} />.
+      </p>
+    ),
+  },
+  whoami: {
+    summary: 'Print the current user',
+    hidden: true,
+    run: () => <p>{USER}</p>,
+  },
+  pwd: {
+    summary: 'Print the working directory',
+    hidden: true,
+    run: () => <p>/home/{HOST}/portfolio</p>,
+  },
+  date: {
+    summary: 'Print the date',
+    hidden: true,
+    run: () => <p className="tabular-nums">{new Date().toString().replace(/\s\(.*\)$/, '')}</p>,
+  },
+  echo: {
+    summary: 'Print text',
+    hidden: true,
+    run: (args) => <p className="break-words">{args.join(' ')}</p>,
+  },
+  sudo: {
+    summary: 'Run as admin',
+    hidden: true,
+    run: (_, { run }) => (
+      <p>
+        <span className="text-[var(--terminal-metric)]">{USER} is not in the sudoers file.</span>{' '}
+        <Muted>Try</Muted> <Cmd name="contact" run={run} /> <Muted>instead.</Muted>
+      </p>
+    ),
+  },
+  banner: {
+    summary: 'Show the welcome again',
+    hidden: true,
+    run: (_, { welcome }) => {
+      welcome();
+      return null;
+    },
+  },
 };
 
 const aliasMap = Object.fromEntries(
@@ -333,7 +482,13 @@ const aliasMap = Object.fromEntries(
     (command.aliases ?? []).map((alias) => [alias, name])
   )
 );
-const allNames = [...Object.keys(commands), ...Object.keys(aliasMap)];
+
+/** Names in the order completion and "did you mean" offer them: listed commands first. */
+const completionOrder = [
+  ...Object.keys(commands).filter((name) => !commands[name].hidden),
+  ...Object.keys(commands).filter((name) => commands[name].hidden),
+  ...Object.keys(aliasMap),
+];
 
 function resolve(name: string): CommandDef | undefined {
   return commands[name] ?? commands[aliasMap[name]];
@@ -354,11 +509,15 @@ function distance(a: string, b: string) {
   return row[b.length];
 }
 
+/** A close command name, or null. Short words allow one typo, longer ones two. */
 function closest(name: string) {
-  const ranked = allNames
-    .map((candidate) => ({ candidate, d: distance(name, candidate) }))
-    .sort((x, y) => x.d - y.d);
-  return ranked[0] && ranked[0].d <= 2 ? ranked[0].candidate : null;
+  const limit = name.length <= 4 ? 1 : 2;
+  let best: { candidate: string; d: number } | null = null;
+  for (const candidate of completionOrder) {
+    const d = distance(name, candidate);
+    if (d <= limit && (!best || d < best.d)) best = { candidate, d };
+  }
+  return best?.candidate ?? null;
 }
 
 /** Longest shared start of `words`, for Tab completion. */
@@ -368,6 +527,32 @@ function sharedPrefix(words: readonly string[]) {
     while (i < prefix.length && prefix[i] === word[i]) i++;
     return prefix.slice(0, i);
   });
+}
+
+/** The grey inline suggestion: the rest of the first matching command or argument. */
+function ghostFor(value: string): string {
+  if (!value) return '';
+  const [name, ...rest] = value.split(' ');
+  const lower = name.toLowerCase();
+  if (rest.length === 0) {
+    const match = completionOrder.find((candidate) => candidate.startsWith(lower));
+    return match && match !== lower ? match.slice(name.length) : '';
+  }
+  const args = resolve(lower)?.args;
+  if (!args || rest.length > 1 || !rest[0]) return '';
+  const arg = rest[0].toLowerCase();
+  const match = args.find((candidate) => candidate.startsWith(arg));
+  return match && match !== arg ? match.slice(arg.length) : '';
+}
+
+/** "Sun Dec 6 08:26:45", like a shell's last-login line. */
+function formatLogin(date: Date) {
+  const day = date.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+  return `${day.replace(',', '')} ${date.toLocaleTimeString('en-US', { hour12: false })}`;
 }
 
 /* ---------- The terminal ---------- */
@@ -386,52 +571,66 @@ export default function Terminal({ open, onClose }: TerminalProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
   const history = useRef<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const [value, setValue] = useState('');
   const [entries, setEntries] = useState<Entry[]>([{ id: 0, output: null }]);
+  // Bumped on an unknown command; keys the prompt row so its shake replays each time.
+  const [errors, setErrors] = useState(0);
+  const [copied, setCopied] = useState(false);
+  // Read when the terminal first opens. It only ever renders in the browser, after a click.
+  const [openedAt] = useState(() => new Date());
 
+  const ghost = ghostFor(value);
   const close = () => dialogRef.current?.close();
 
   function push(entry: Omit<Entry, 'id'>) {
     setEntries((list) => [...list, { ...entry, id: nextId.current++ }]);
   }
 
-  const context: Context = {
-    run: (line) => execute(line),
-    clear: () => setEntries([]),
-    close,
-    navigate: (href) => {
-      close();
-      router.push(href);
-    },
-  };
+  function context(): Context {
+    return {
+      run: execute,
+      clear: () => setEntries([]),
+      close,
+      navigate: (href) => {
+        close();
+        router.push(href);
+      },
+      history: history.current,
+      welcome: () => push({ output: <Welcome run={execute} /> }),
+    };
+  }
 
   function execute(raw: string) {
     const line = raw.trim();
     if (line) history.current = [...history.current.filter((item) => item !== line), line];
     setHistoryIndex(null);
     setValue('');
+    if (!line) return push({ input: '', output: null });
 
-    const [name = '', ...args] = line.split(/\s+/);
+    const [name, ...args] = line.split(/\s+/);
     const command = resolve(name.toLowerCase());
-    if (!line) return push({ input: raw, output: null });
     if (!command) {
+      setErrors((count) => count + 1);
       const guess = closest(name.toLowerCase());
       return push({
         input: line,
         output: (
           <p>
-            <Muted>command not found: {name}.</Muted>{' '}
+            <span className="text-[var(--terminal-error)]">command not found: {name}</span>{' '}
             {guess ? (
               <>
-                Did you mean <Cmd name={guess} run={context.run} />?
+                <Muted>Did you mean</Muted> <Cmd name={guess} run={execute} />
+                <Muted>?</Muted>
               </>
             ) : (
               <>
-                Try <Cmd name="help" run={context.run} />.
+                <Muted>Try</Muted> <Cmd name="help" run={execute} />
+                <Muted>.</Muted>
               </>
             )}
           </p>
@@ -439,39 +638,45 @@ export default function Terminal({ open, onClose }: TerminalProps) {
       });
     }
     // `clear` empties the log itself, so it isn't echoed back.
-    if (name.toLowerCase() === 'clear') return command.run(args, context);
-    push({ input: line, output: command.run(args, context) });
+    if (command === commands.clear) return command.run(args, context());
+    push({ input: line, output: command.run(args, context()) });
   }
 
   function complete() {
-    const [name, ...rest] = value.split(' ');
-    if (rest.length === 0) {
-      const matches = allNames.filter((candidate) => candidate.startsWith(name.toLowerCase()));
-      if (matches.length === 1) setValue(`${matches[0]} `);
-      else if (matches.length > 1) {
-        const prefix = sharedPrefix(matches);
-        if (prefix.length > name.length) setValue(prefix);
-        else push({ input: value, output: <Muted>{matches.sort().join('  ')}</Muted> });
-      }
+    if (ghost) {
+      setValue(value + ghost + (value.includes(' ') ? '' : ' '));
       return;
     }
+    const [name, ...rest] = value.split(' ');
+    if (rest.length === 0) {
+      const matches = completionOrder.filter((candidate) =>
+        candidate.startsWith(name.toLowerCase())
+      );
+      if (matches.length < 2) return;
+      const prefix = sharedPrefix(matches);
+      if (prefix.length > name.length) setValue(prefix);
+      else push({ input: value, output: <Muted>{matches.join('  ')}</Muted> });
+      return;
+    }
+    // "open " with nothing after it: list what it takes.
     const args = resolve(name.toLowerCase())?.args;
-    if (!args || rest.length > 1) return;
-    const matches = args.filter((arg) => arg.startsWith(rest[0].toLowerCase()));
-    if (matches.length === 1) setValue(`${name} ${matches[0]}`);
-    else if (matches.length > 1) {
-      push({ input: value, output: <Muted>{matches.join('  ')}</Muted> });
+    if (args && rest.length === 1 && !rest[0]) {
+      push({ input: value, output: <Muted>{args.join('  ')}</Muted> });
     }
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     const items = history.current;
+    const atEnd = event.currentTarget.selectionStart === value.length;
     if (event.key === 'Enter') {
       event.preventDefault();
       execute(value);
     } else if (event.key === 'Tab') {
       event.preventDefault();
       complete();
+    } else if (event.key === 'ArrowRight' && ghost && atEnd) {
+      event.preventDefault();
+      setValue(value + ghost);
     } else if (event.key === 'ArrowUp' && items.length > 0) {
       event.preventDefault();
       const index = historyIndex === null ? items.length - 1 : Math.max(0, historyIndex - 1);
@@ -485,10 +690,24 @@ export default function Terminal({ open, onClose }: TerminalProps) {
     } else if (event.ctrlKey && event.key.toLowerCase() === 'l') {
       event.preventDefault();
       setEntries([]);
-    } else if (event.ctrlKey && event.key.toLowerCase() === 'c') {
+    } else if (
+      event.ctrlKey &&
+      event.key.toLowerCase() === 'c' &&
+      !window.getSelection()?.toString()
+    ) {
       event.preventDefault();
       push({ input: `${value}^C`, output: null });
       setValue('');
+    }
+  }
+
+  async function copyOutput() {
+    try {
+      await navigator.clipboard.writeText(logRef.current?.innerText.trim() ?? '');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      showToast('Copy failed. Select the text instead');
     }
   }
 
@@ -511,8 +730,8 @@ export default function Terminal({ open, onClose }: TerminalProps) {
 
   // Keep the newest output in view.
   useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
+    const scroller = scrollRef.current;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }, [entries]);
 
   /** Clicking empty space in the window puts the caret back in the prompt. */
@@ -528,11 +747,26 @@ export default function Terminal({ open, onClose }: TerminalProps) {
       {...({ closedby: 'any' } as object)}
       aria-label="Portfolio terminal"
       onClose={onClose}
-      className="command-dialog mx-auto mt-[min(12vh,6rem)] w-[calc(100%-2rem)] max-w-[44rem] overflow-hidden rounded-xl border border-[var(--terminal-border)] bg-[var(--terminal-bg)] p-0 font-mono text-small text-[var(--terminal-fg)] elevation-dialog"
+      className="command-dialog mx-auto mt-[min(10vh,5rem)] w-[calc(100%-1rem)] max-w-[56rem] overflow-hidden rounded-xl border border-[var(--terminal-border)] bg-[var(--terminal-bg)] p-0 font-mono text-small text-[var(--terminal-fg)] elevation-dialog sm:w-[calc(100%-3rem)]"
     >
-      <div className="flex max-h-[min(36rem,calc(100dvh-4rem))] flex-col">
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--terminal-border)] pr-1.5 pl-4">
-          <span className="text-caption text-[var(--terminal-muted)]">{PROMPT.slice(0, -1)}</span>
+      <div className="flex h-[min(38rem,calc(100dvh-4rem))] flex-col sm:h-[min(38rem,calc(100dvh-8rem))]">
+        <div className="relative flex h-10 shrink-0 items-center justify-end gap-1 border-b border-[var(--terminal-border)] bg-[var(--terminal-chrome)] px-1.5">
+          <span className="pointer-events-none absolute inset-x-0 truncate px-32 text-center text-caption text-[var(--terminal-muted)] select-none max-sm:pr-24 max-sm:pl-4 max-sm:text-left">
+            {USER}@{HOST}: ~/portfolio
+          </span>
+          <button
+            type="button"
+            onClick={copyOutput}
+            aria-label={copied ? 'Copied' : 'Copy terminal output'}
+            className="touch-target flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-[var(--terminal-muted)] transition-colors hover:bg-[var(--terminal-raised)] hover:text-[var(--terminal-fg)]"
+          >
+            {copied ? (
+              <CheckIcon className="h-3.5 w-3.5 text-[var(--terminal-success)]" />
+            ) : (
+              <CopyIcon className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy output'}</span>
+          </button>
           <button
             type="button"
             onClick={close}
@@ -545,57 +779,79 @@ export default function Terminal({ open, onClose }: TerminalProps) {
         </div>
 
         <div
-          ref={logRef}
+          ref={scrollRef}
           onClick={focusPrompt}
-          className="min-h-40 flex-1 overflow-y-auto overscroll-contain px-4 py-3 leading-relaxed"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-3 leading-relaxed sm:px-5"
         >
-          <div role="log" aria-live="polite" aria-label="Terminal output" className="space-y-4">
+          <div
+            ref={logRef}
+            role="log"
+            aria-live="polite"
+            aria-label="Terminal output"
+            className="space-y-4"
+          >
             {entries.map((entry) =>
               entry.id === 0 ? (
-                <Welcome key={0} run={context.run} />
+                <div key={0} className="space-y-3">
+                  <p className="text-[var(--terminal-muted)] tabular-nums">
+                    Last login: {formatLogin(openedAt)} on ttys001
+                  </p>
+                  <Welcome run={execute} />
+                </div>
               ) : (
-                <div key={entry.id}>
+                <div key={entry.id} className="terminal-entry">
                   {entry.input !== undefined ? (
-                    <p className="break-words">
-                      <span className="text-[var(--terminal-accent)]" aria-hidden>
-                        {PROMPT}{' '}
+                    <p className="flex min-w-0">
+                      <Prompt />
+                      <span className="min-w-0 break-words text-[var(--terminal-strong)]">
+                        {entry.input}
                       </span>
-                      {entry.input}
                     </p>
                   ) : null}
-                  {entry.output ? <div className="mt-1">{entry.output}</div> : null}
+                  {entry.output ? <div className="mt-1.5">{entry.output}</div> : null}
                 </div>
               )
             )}
           </div>
 
-          <label className="mt-4 flex items-center gap-2">
-            <span className="shrink-0 text-[var(--terminal-accent)]" aria-hidden>
-              {PROMPT}
+          <label
+            key={errors}
+            className={`mt-4 flex items-center ${errors ? 'terminal-shake' : ''}`}
+          >
+            <Prompt />
+            <span className="relative min-w-0 flex-1">
+              {/* The grey completion sits behind the input: typed text (invisible), then the rest. */}
+              <span
+                className="pointer-events-none absolute inset-0 overflow-hidden text-base whitespace-pre sm:text-small"
+                aria-hidden
+              >
+                <span className="invisible">{value}</span>
+                <span className="text-[var(--terminal-muted)]">{ghost}</span>
+              </span>
+              <input
+                ref={inputRef}
+                value={value}
+                onChange={(event) => {
+                  setValue(event.target.value);
+                  setHistoryIndex(null);
+                }}
+                onKeyDown={onKeyDown}
+                aria-label="Terminal command"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                enterKeyHint="send"
+                placeholder={entries.length <= 1 ? 'type a command, or click one above' : ''}
+                // 16px on phones: anything smaller makes iOS Safari zoom the page on focus.
+                className="relative w-full min-w-0 bg-transparent p-0 text-base text-[var(--terminal-strong)] caret-[var(--terminal-accent)] placeholder:text-[var(--terminal-muted)] focus-visible:outline-none sm:text-small"
+              />
             </span>
-            <input
-              ref={inputRef}
-              value={value}
-              onChange={(event) => {
-                setValue(event.target.value);
-                setHistoryIndex(null);
-              }}
-              onKeyDown={onKeyDown}
-              aria-label="Terminal command"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              enterKeyHint="send"
-              placeholder="type help"
-              // 16px on phones: anything smaller makes iOS Safari zoom the page on focus.
-              className="w-full min-w-0 bg-transparent text-base text-[var(--terminal-fg)] caret-[var(--terminal-accent)] placeholder:text-[var(--terminal-muted)] focus-visible:outline-none sm:text-small"
-            />
           </label>
         </div>
 
         {/* Phones: one-tap commands, since typing on a phone keyboard is slow. */}
-        <div className="flex shrink-0 [scrollbar-width:none] gap-1.5 overflow-x-auto border-t border-[var(--terminal-border)] px-3 py-2 pointer-fine:hidden [&::-webkit-scrollbar]:hidden">
+        <div className="flex shrink-0 [scrollbar-width:none] gap-1.5 overflow-x-auto border-t border-[var(--terminal-border)] bg-[var(--terminal-chrome)] px-3 py-2 pointer-fine:hidden [&::-webkit-scrollbar]:hidden">
           {[...suggestions, 'help'].map((name) => (
             <button
               key={name}
@@ -615,19 +871,16 @@ export default function Terminal({ open, onClose }: TerminalProps) {
 function Welcome({ run }: { run: (line: string) => void }) {
   return (
     <div className="space-y-2">
-      <p className="text-body font-semibold text-[var(--terminal-fg)]">{profile.name}</p>
-      <p className="text-[var(--terminal-muted)]">
-        {profile.title}
-        {currentRole ? ` at ${currentRole.company}` : null}. The portfolio, in a terminal.
-      </p>
+      <p className="text-body font-semibold text-[var(--terminal-strong)]">{profile.name}</p>
+      <p className="text-[var(--terminal-muted)]">{role}. The portfolio, in a terminal.</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1">
-        <span className="text-[var(--terminal-muted)]">Try</span>
+        <Muted>Try</Muted>
         {suggestions.map((name) => (
           <Cmd key={name} name={name} run={run} />
         ))}
-        <span className="text-[var(--terminal-muted)]">
+        <Muted>
           or <Cmd name="help" run={run} />
-        </span>
+        </Muted>
       </p>
     </div>
   );

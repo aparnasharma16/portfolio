@@ -73,13 +73,21 @@
   --shadow-button-pressed: inset 0 1px 2px rgb(0 0 0 / 0.16);
 
   /* The terminal (components/Terminal.tsx) is dark in both themes, so these have no dark
-     override. Its accent is the dark-theme --accent-ink. */
-  --terminal-bg: oklch(0.17 0 0);
-  --terminal-raised: oklch(0.24 0 0);
-  --terminal-fg: oklch(0.93 0 0);
-  --terminal-muted: oklch(0.7 0 0);
-  --terminal-border: oklch(1 0 0 / 12%);
-  --terminal-accent: oklch(0.72 0.14 264);
+     override. It is the one place with a wider palette, as in a real shell: commands and the
+     prompt take the dark-theme --accent-ink, numbers amber, success green, errors red. Every
+     tone clears WCAG AA on --terminal-bg. */
+  --terminal-bg: oklch(0.16 0 0);
+  --terminal-chrome: oklch(0.19 0 0);
+  --terminal-raised: oklch(0.25 0 0);
+  --terminal-border: oklch(1 0 0 / 10%);
+  --terminal-fg: oklch(0.86 0 0);
+  --terminal-strong: oklch(0.97 0 0);
+  --terminal-muted: oklch(0.66 0 0);
+  --terminal-accent: oklch(0.74 0.13 264);
+  --terminal-heading: oklch(0.82 0.09 205);
+  --terminal-metric: oklch(0.83 0.13 80);
+  --terminal-success: oklch(0.78 0.15 150);
+  --terminal-error: oklch(0.72 0.16 25);
 }
 
 /* Pinned light: keep native UI (scrollbars, form controls) light on a dark OS too. */
@@ -330,6 +338,35 @@ html {
         }
       }
     }
+  }
+}
+
+/* Terminal: each new output settles in, and the prompt shakes once on an unknown command. */
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-entry {
+    animation: terminal-entry 0.16s ease-out both;
+  }
+
+  .terminal-shake {
+    animation: terminal-shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+}
+
+@keyframes terminal-entry {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes terminal-shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
   }
 }
 

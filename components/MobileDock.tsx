@@ -31,7 +31,9 @@ export function MobileDock({ nav }: { nav: readonly NavLink[] }) {
       aria-label="Primary"
       className="fixed inset-x-0 bottom-[max(0.875rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-3 sm:hidden print:hidden"
     >
+      {/* `data-mini-dock`: on phones the mini avatar (MiniMe) lives on top of the dock. */}
       <ul
+        data-mini-dock
         style={tabWidth as CSSProperties}
         className="relative flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] p-1 elevation-dock"
       >

@@ -1,11 +1,15 @@
 import { MobileDock } from '@/components/MobileDock';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
+import { TerminalLauncher } from '@/components/TerminalLauncher';
 import { ToastRegion } from '@/components/Toast';
 import { primaryNav, profile } from '@/lib/portfolio-data';
-import type { ReactNode } from 'react';
+import { ViewTransition, type ReactNode } from 'react';
 
-/** Page chrome shared by every route: skip link, header, footer, the mobile dock, and the toast. */
+/**
+ * Page chrome shared by every route: skip link, header, footer, the mobile dock, the toast,
+ * and the terminal's launcher (the terminal itself loads only when opened).
+ */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-1 flex-col bg-[var(--background)] pb-[calc(5rem+env(safe-area-inset-bottom))] text-[var(--foreground)] sm:pb-0 print:pb-0">
@@ -19,11 +23,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {/* The skip-link target wraps the route, not each page's <main>: client navigation keeps
           recently visited routes mounted but hidden, so a per-page id would repeat. */}
       <div id="main" className="flex-1">
-        {children}
+        {/* Route changes cross-fade the page content (the `.page` rules in globals.css);
+            the header, footer, and dock stay put. Browser back/forward doesn't animate. */}
+        <ViewTransition default="page">{children}</ViewTransition>
       </div>
       <SiteFooter />
       <MobileDock nav={primaryNav} />
       <ToastRegion />
+      <TerminalLauncher />
     </div>
   );
 }

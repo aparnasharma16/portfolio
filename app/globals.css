@@ -216,6 +216,26 @@ body {
     outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
   }
+
+  /* Selected text takes a light wash of the accent, readable in both themes. */
+  ::selection {
+    background: color-mix(in oklch, var(--accent-ink) 24%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Taps show the control's own pressed state, not the grey browser flash. */
+  :where(a, button, summary, label) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Page and section headings break into even lines (row titles wrap naturally); paragraphs avoid a lone last word. */
+  :where(h1, h2) {
+    text-wrap: balance;
+  }
+
+  :where(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
+  }
 }
 
 html {
@@ -449,6 +469,34 @@ html {
 @container site-header scroll-state(stuck: top) {
   .site-header-rule {
     opacity: 1;
+  }
+}
+
+/* A page's sticky section nav (Impact) carries the divider instead of the header, so the two
+   bars read as one; anchor jumps land below both. */
+.jump-nav-bar {
+  container: jump-nav / scroll-state;
+}
+
+@container jump-nav scroll-state(stuck: top) {
+  .jump-nav-rule {
+    opacity: 1;
+  }
+}
+
+/* No scroll-state queries (Safari, Firefox): keep the hairline, so content never slides
+   under the bars without an edge. */
+@supports not (container-type: scroll-state) {
+  .jump-nav-rule {
+    opacity: 1;
+  }
+}
+
+:root:has(.jump-nav-bar) {
+  scroll-padding-top: 7.5rem;
+
+  & .site-header-rule {
+    display: none;
   }
 }
 

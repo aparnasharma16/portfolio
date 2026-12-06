@@ -34,11 +34,18 @@ const chapters = [
 export default function ImpactPage() {
   return (
     <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
-      <PageHeader title="Impact" description="Results, case studies, and how I work.">
-        <JumpNav items={chapters} />
-      </PageHeader>
+      <PageHeader title="Impact" description="Results, case studies, and how I work." />
 
-      <div className="mt-12 space-y-20">
+      {/* Sticks under the site header while the page scrolls; the hairline shows once stuck. */}
+      <div className="jump-nav-bar sticky top-14 z-40 -mx-5 mt-4 bg-[var(--background)] px-5 py-2 print:static">
+        <JumpNav items={chapters} />
+        <span
+          className="jump-nav-rule pointer-events-none absolute inset-x-0 -bottom-px h-px bg-[var(--border)] opacity-0 transition-opacity duration-200"
+          aria-hidden
+        />
+      </div>
+
+      <div className="mt-10 space-y-20">
         <ResultsGrid wins={featuredWins} />
         <CaseStudiesList studies={caseStudies} />
         <HowIWork areas={expertiseAreas} />

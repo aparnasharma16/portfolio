@@ -9,6 +9,11 @@ const variants = {
   outline: `${base} elevation-button border border-[var(--border)] bg-[var(--chip-bg)] text-[var(--foreground)] hover:border-[var(--border-strong)] hover:bg-[var(--secondary)]`,
 } as const;
 
+/** The button look, for a real `<button>` that should match `ButtonLink`. */
+export function buttonClass(variant: keyof typeof variants = 'solid') {
+  return variants[variant];
+}
+
 type ButtonLinkProps = {
   href: string;
   children: ReactNode;

@@ -5,6 +5,12 @@ import { SearchIcon } from '@/components/icons';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 
 const loadPalette = () => import('@/components/SearchPalette');
+const OPEN_EVENT = 'portfolio:open-search';
+
+/** Opens the search palette from anywhere (e.g. the 404 page). */
+export function openSearch() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
 const SearchPalette = lazy(loadPalette);
 
 /**
@@ -35,7 +41,11 @@ export function SearchCommand() {
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(OPEN_EVENT, openPalette);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_EVENT, openPalette);
+    };
   }, [open, openPalette]);
 
   return (

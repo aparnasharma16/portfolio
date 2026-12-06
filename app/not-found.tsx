@@ -1,6 +1,7 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { HomeIcon } from '@/components/icons';
 import { IntentLink } from '@/components/IntentLink';
+import { SearchButton } from '@/components/SearchButton';
 import { siteNav } from '@/lib/portfolio-data';
 import { titleFor } from '@/lib/metadata';
 import type { Metadata } from 'next';
@@ -14,13 +15,14 @@ export default function NotFound() {
       <p className="text-small font-medium text-[var(--muted-fg)] tabular-nums">404</p>
       <h1 className="mt-2 text-title text-[var(--foreground)]">This page doesn&rsquo;t exist.</h1>
       <p className="mt-2 max-w-md text-body text-[var(--muted-fg)]">
-        The link may be old or mistyped. Head home, or pick a page below.
+        The link may be old or mistyped. Head home, search, or pick a page below.
       </p>
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href="/">
           <HomeIcon className="h-4 w-4" />
           Back to home
         </ButtonLink>
+        <SearchButton />
       </div>
       <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-control">
         {siteNav

@@ -1,14 +1,24 @@
 'use client';
 
 import { wardrobe, type Outfit } from '@/components/miniMeWardrobe';
+import { CloseIcon } from '@/components/icons';
+import { IconTooltip } from '@/components/IconTooltip';
 import {
+  consumeJustShown,
+  getMiniMeSize,
   getOutfitIndex,
+  handleHideRequests,
   handleOutfitRequests,
+  handleTrickRequests,
+  miniMeSizes,
+  setMiniMeHidden,
+  setMiniMeSize,
   setOutfitIndex,
   storedOutfitIndex,
+  useMiniMeHidden,
   useOutfitIndex,
 } from '@/lib/mini-me';
-import { onToastShown } from '@/components/Toast';
+import { onToastShown, showToast } from '@/components/Toast';
 import { hobbies, miniMe } from '@/lib/portfolio-data';
 import { usePrefersReducedMotion } from '@/lib/reduced-motion';
 import { useIsDark } from '@/lib/theme';
@@ -16,8 +26,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 /*
- * A small illustrated Aparna who lives on the page itself: she stands on real headings and
- * buttons, on every route, in one of her real outfits (`miniMeWardrobe.ts`).
+ * A small illustrated Aparna who lives on the page itself: she stands on real headings, cards,
+ * buttons, chips, and images, on every route, in one of her real outfits (`miniMeWardrobe.ts`).
  * - She watches the cursor. Rest the cursor somewhere and she walks, or hops, to the heading
  *   above it. On touch screens, tap the page and she comes over.
  * - She has weight: the heading she lands on dips under her. Swipe the cursor through her
@@ -30,7 +40,12 @@ import { useEffect, useRef, useState } from 'react';
  *   painting, reading cross-legged, flipping pancakes, taking photos, or driving a little
  *   car along the heading. Much later she dozes off.
  * - Tap her for a speech bubble (lines from `miniMe`); tap three times quickly and she
- *   twirls into another outfit. Pick her up and drop her on any heading or button.
+ *   twirls into another outfit; press and hold for a trick. Pick her up and drop her on
+ *   anything with an edge: she lands on the first surface she falls onto, and stays there a
+ *   while instead of wandering straight back to a heading.
+ * - Hover a social link or the resume and she says what's behind it.
+ * - Keyboard: Tab to her, then Enter talks, T does a trick, arrows walk and hop between
+ *   surfaces, + and - resize her. The × (on hover or focus) sends her away; ⌘K brings her back.
  * One rAF loop writes SVG attributes directly; React renders only when the outfit changes.
  * Reduced motion: she stands still on the page title and only talks.
  */
@@ -46,14 +61,25 @@ type Perch = {
   zoneR: number;
   /** Fixed to the screen (the mobile dock): always in view, wherever the page scrolls. */
   fixed: boolean;
+  /** A heading, a marked spot, a button link, or the dock: where she goes by herself. Other
+   *  surfaces (cards, chips, images, plain buttons) hold her only when she's put there. */
+  landmark: boolean;
 };
 type Hobby = keyof typeof miniMe.activities;
 type Move = keyof typeof miniMe.moves;
 type Activity = Hobby | Move | 'sleep' | 'wave' | 'twirl' | 'cheer' | 'startle' | null;
 type Mode = 'idle' | 'walk' | 'air' | 'drag' | 'pop' | 'hang';
 
-const PERCHES =
+const LANDMARKS =
   'main h1, main h2, main [data-perch], main a[class*="elevation-button"], [data-mini-dock]';
+/** Anything else with a top edge to stand on: cards, rows, buttons, chips, images, code. */
+const SURFACES =
+  'main :is(h3, button, a, img, pre, blockquote, article, li, [class*="rounded"], [class*="border"]), footer :is(a, button)';
+const TEXT_PERCH = 'h1, h2, h3, [data-perch]';
+/** After you put her somewhere, she stays at least this long before following the cursor. */
+const STAY = 30_000;
+/** Press and hold this long for a trick. */
+const HOLD = 520;
 const HOBBY_ACTIVITIES = hobbies
   .map((hobby) => hobby.icon)
   .filter((icon): icon is Hobby => icon in miniMe.activities);
@@ -106,10 +132,18 @@ function arm(side: 1 | -1, target: Pt, stretch = 1, lift = 0) {
 }
 
 /** Text perches stand on the first line's cap height; buttons on their top edge. */
-function measure(el: Element): Perch | null {
+function measure(el: Element, landmark = el.matches(LANDMARKS), cull = true): Perch | null {
   let rect: DOMRect | undefined;
   let y = 0;
-  if (el.matches('h1, h2, [data-perch]')) {
+  if (!landmark) {
+    // Skip what can't be seen: closed rows, hidden routes, invisible or tiny things (and,
+    // when listing, anything more than a screen away).
+    const box = el.getBoundingClientRect();
+    if (box.width < 24 || box.height < 10) return null;
+    if (cull && (box.bottom < -innerHeight || box.top > innerHeight * 2)) return null;
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return null;
+  }
+  if (el.matches(TEXT_PERCH)) {
     const range = document.createRange();
     range.selectNodeContents(el);
     const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
@@ -125,7 +159,7 @@ function measure(el: Element): Perch | null {
     rect = el.getBoundingClientRect();
     y = rect.top;
   }
-  if (!rect || rect.width < 28 || rect.height === 0) return null;
+  if (!rect || rect.width < (landmark ? 28 : 24) || rect.height === 0) return null;
   // A heading's zone is its row (headings often sit in a flex row with a "View all" link).
   const box = (el.matches('h1, h2') ? (el.parentElement ?? el) : el).getBoundingClientRect();
   return {
@@ -136,8 +170,23 @@ function measure(el: Element): Perch | null {
     zoneL: Math.min(box.left, rect.left) + scrollX,
     zoneR: Math.max(box.right, rect.right) + scrollX,
     fixed: el.matches('[data-mini-dock]'),
+    landmark,
   };
 }
+
+const timeOfDayLine = () => {
+  const hour = new Date().getHours();
+  const t = miniMe.timeOfDay;
+  return hour < 5
+    ? t.night
+    : hour < 12
+      ? t.morning
+      : hour < 17
+        ? t.afternoon
+        : hour < 22
+          ? t.evening
+          : t.night;
+};
 
 /** She has weight: whatever she lands on dips a little and springs back. */
 function dip(el: Element, amount: number) {
@@ -158,6 +207,9 @@ export function MiniMe() {
   const pathname = usePathname();
   const reduceMotion = usePrefersReducedMotion();
   const outfit = wardrobe[useOutfitIndex()];
+  const hidden = useMiniMeHidden();
+  // The × button calls into the loop to wave goodbye.
+  const leaveRef = useRef<() => void>(() => setMiniMeHidden(true));
   const layerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
@@ -269,13 +321,24 @@ export function MiniMe() {
       flip: 0,
       leftAt: -Infinity,
       hop: null as { perch: Perch; x: number } | null,
+      // Her size (smoothed toward the chosen one, so a resize grows or shrinks her).
+      k: miniMeSizes[getMiniMeSize()].scale as number,
+      // Put somewhere on purpose (thrown, dropped, walked there by keyboard): stay until then.
+      placed: false,
+      stayUntil: 0,
+      // A trick asked for while she was busy, done once she's standing again.
+      wantTrick: false,
+      // Waving goodbye: when she pops out (0: not leaving).
+      leaving: 0,
+      linkEl: null as Element | null,
+      linkAt: -Infinity,
       blinkAt: now0 + 2000,
       activeAt: now0,
       scrollAt: 0,
       pointer: { cx: -1, cy: -1, at: -Infinity, touch: false, handled: true, over: false },
       lastMove: { x: 0, y: 0, t: 0 },
       taps: [] as number[],
-      grab: { id: -1, x: 0, y: 0, moved: false, px: 0, py: 0, vx: 0, vy: 0 },
+      grab: { id: -1, x: 0, y: 0, at: 0, moved: false, held: false, px: 0, py: 0, vx: 0, vy: 0 },
       trail: [] as Pt[],
       tipIndex: 0,
       pushIndex: 0,
@@ -311,6 +374,8 @@ export function MiniMe() {
       },
     };
 
+    // Brought back from hiding: she says so instead of the usual greeting.
+    const returning = consumeJustShown();
     // Which outfit to start in: the one from earlier this visit, or a surprise.
     setOutfitIndex(storedOutfitIndex() ?? Math.floor(Math.random() * wardrobe.length));
 
@@ -341,12 +406,27 @@ export function MiniMe() {
 
     const viewBand = () => {
       const bottomInset = innerWidth < 640 ? 96 : 12;
-      return { top: scrollY + HEADER + HEIGHT - 2, bottom: scrollY + innerHeight - bottomInset };
+      return {
+        top: scrollY + HEADER + HEIGHT * s.k - 2,
+        bottom: scrollY + innerHeight - bottomInset,
+      };
     };
+    /** Landmarks first, in page order (the first is the page title), then every other surface. */
     const refreshPerches = (now: number) => {
-      s.perches = Array.from(document.querySelectorAll(PERCHES))
-        .map(measure)
-        .filter((p): p is Perch => p !== null);
+      const marks = new Set(document.querySelectorAll(LANDMARKS));
+      const out: Perch[] = [];
+      for (const node of marks) {
+        const p = measure(node, true);
+        if (p) out.push(p);
+      }
+      let checked = 0;
+      for (const node of document.querySelectorAll(SURFACES)) {
+        if (marks.has(node) || layer.contains(node)) continue;
+        const p = measure(node, false);
+        if (p) out.push(p);
+        if (++checked > 600) break;
+      }
+      s.perches = out;
       s.perchesAt = now;
     };
     const visiblePerch = (prefer?: number) => {
@@ -357,7 +437,7 @@ export function MiniMe() {
       if (dock && prefer === undefined) return dock;
       let best: Perch | null = null;
       for (const p of s.perches) {
-        if (p.fixed || p.y < band.top || p.y > band.bottom) continue;
+        if (!p.landmark || p.fixed || p.y < band.top || p.y > band.bottom) continue;
         if (!best || Math.abs(p.y - want) < Math.abs(best.y - want)) best = p;
       }
       return best;
@@ -367,6 +447,7 @@ export function MiniMe() {
       const band = viewBand();
       let best: Perch | null = null;
       for (const p of s.perches) {
+        if (!p.landmark) continue;
         if (!p.fixed && (p.y < band.top || p.y > band.bottom)) continue;
         if (p.y > py + 12 || py - p.y > 260) continue;
         if (px < p.zoneL - 40 || px > p.zoneR + 40) continue;
@@ -423,7 +504,14 @@ export function MiniMe() {
         s.knocked = false;
         say(miniMe.pushed[s.pushIndex % miniMe.pushed.length]);
         s.pushIndex += 1;
+      } else if (s.placed) {
+        // Put here on purpose: she stays, and now and then says what she thinks of it.
+        s.stayUntil = performance.now() + STAY;
+        if (!perch.landmark && Math.random() < 0.5) {
+          say(miniMe.landed[Math.floor(Math.random() * miniMe.landed.length)]);
+        }
       }
+      s.placed = false;
     };
     /** The page's line: its own, or its section's (`/work/...` uses `/work`). */
     const pageLine = (path: string) => {
@@ -461,7 +549,7 @@ export function MiniMe() {
     };
     const startHang = (line: number) => {
       s.mode = 'hang';
-      s.y = line + GRIP;
+      s.y = line + GRIP * s.k;
       s.walkTo = s.x;
       s.swingV = clamp(s.vx * 0.006 - s.vy * 0.0015 * s.d, -4, 4);
       s.vx = 0;
@@ -491,14 +579,18 @@ export function MiniMe() {
         s.nextActivityAt = now + 9000;
       }
     };
-    const startActivity = (now: number) => {
+    const startActivity = (now: number, trick = false) => {
       const perch = s.perch;
       // The car needs room to drive.
       const roomy = perch ? perch.right - perch.left > 90 : false;
       const hobbyChoices = HOBBY_ACTIVITIES.filter((a) => a !== 'drives' || roomy);
-      // Mostly hobbies; now and then a dance or a stretch.
-      const choices: Activity[] =
-        Math.random() < 0.4 || !hobbyChoices.length ? MOVES : hobbyChoices;
+      // Mostly hobbies; now and then a dance or a stretch. A trick is any of them, but not
+      // the one she's already doing.
+      const choices: Activity[] = trick
+        ? [...MOVES, ...hobbyChoices].filter((a) => a !== s.activity)
+        : Math.random() < 0.4 || !hobbyChoices.length
+          ? MOVES
+          : hobbyChoices;
       const pick = choices[Math.floor(Math.random() * choices.length)];
       s.activity = pick;
       s.activityAt = now;
@@ -516,6 +608,43 @@ export function MiniMe() {
         s.driveTo = far;
       }
     };
+    /** A trick on request (press and hold, T, ⌘K): a random move or hobby, named out loud. */
+    const doTrick = (now: number) => {
+      wake(now);
+      if (s.leaving) return;
+      if (s.mode === 'hang') {
+        s.swingV += 4;
+        say(miniMe.hang.grab[s.pushIndex % miniMe.hang.grab.length]);
+        s.pushIndex += 1;
+        return;
+      }
+      if (s.mode !== 'idle' && s.mode !== 'walk') {
+        s.wantTrick = true;
+        return;
+      }
+      s.mode = 'idle';
+      s.spin = 0;
+      startActivity(now, true);
+      say();
+    };
+    /** Wave goodbye, pop out, then hide (until ⌘K or the terminal brings her back). */
+    const leave = () => {
+      if (s.leaving) return;
+      const now = performance.now();
+      s.pending = null;
+      s.hop = null;
+      say(miniMe.hide.bye);
+      if (s.mode === 'idle' || s.mode === 'walk') {
+        s.mode = 'idle';
+        s.activity = 'wave';
+        s.activityAt = now;
+        s.activityUntil = now + 1000;
+        s.leaving = now + 900;
+      } else {
+        s.leaving = now;
+      }
+    };
+    leaveRef.current = leave;
 
     // Draw: pose targets from the current mode/activity, smoothed, then written to the SVG.
     const draw = (now: number, dt: number) => {
@@ -667,7 +796,7 @@ export function MiniMe() {
       const ptr = s.pointer;
       if (!walking && !act && ptr.at > -Infinity) {
         const hx = ptr.cx + scrollX - s.x;
-        const hy = ptr.cy + scrollY - (s.y - 38);
+        const hy = ptr.cy + scrollY - (s.y - 38 * s.k);
         const len = Math.hypot(hx, hy) || 1;
         const reach = clamp(len / 80, 0.15, 1);
         lookX = (hx / len) * reach;
@@ -960,18 +1089,21 @@ export function MiniMe() {
       const swingDeg = hanging ? s.swing * 57.3 : 0;
       el.figure.setAttribute(
         'transform',
-        `translate(${f(s.x)} ${f(s.y + lift)}) rotate(${f(swingDeg)} 0 ${-GRIP}) rotate(${f(tumble - s.flip * 57.3 * s.d)} 0 -24) scale(${f(scale * (1 + squash * 0.6) * (Math.abs(turn) < 0.08 ? 0.08 : turn))} ${f(scale * (1 - squash))})`
+        `translate(${f(s.x)} ${f(s.y + lift * s.k)}) scale(${f(s.k)}) rotate(${f(swingDeg)} 0 ${-GRIP}) rotate(${f(tumble - s.flip * 57.3 * s.d)} 0 -24) scale(${f(scale * (1 + squash * 0.6) * (Math.abs(turn) < 0.08 ? 0.08 : turn))} ${f(scale * (1 - squash))})`
       );
       el.puffs.forEach((c, i) => {
         const q = s.mode === 'pop' && s.pop > 1 ? s.pop - 1 : 1;
         const a = (i / el.puffs.length) * Math.PI * 2 + 0.4;
-        c.setAttribute('cx', f(s.x + Math.cos(a) * (8 + q * 12)));
-        c.setAttribute('cy', f(s.y - 20 + Math.sin(a) * (8 + q * 10)));
-        c.setAttribute('r', f(2.4 * (1 - q)));
+        c.setAttribute('cx', f(s.x + Math.cos(a) * (8 + q * 12) * s.k));
+        c.setAttribute('cy', f(s.y + (-20 + Math.sin(a) * (8 + q * 10)) * s.k));
+        c.setAttribute('r', f(2.4 * (1 - q) * s.k));
       });
 
       // Hit box and speech bubble follow her.
-      hit.style.transform = `translate(${f(s.x - 13)}px, ${f(s.y - HEIGHT + lower * 0.8)}px)`;
+      const size = s.k;
+      hit.style.width = `${f(26 * size)}px`;
+      hit.style.height = `${f(HEIGHT * size)}px`;
+      hit.style.transform = `translate(${f(s.x - 13 * size)}px, ${f(s.y + (lower * 0.8 - HEIGHT) * size)}px)`;
       hit.style.display = scale < 0.3 ? 'none' : '';
       const b = bubbleRef.current;
       if (b) {
@@ -981,13 +1113,31 @@ export function MiniMe() {
         b.toggleAttribute('data-below', hanging);
         b.style.transform = hanging
           ? `translate(${f(bx)}px, ${f(s.y + 10)}px)`
-          : `translate(${f(bx)}px, ${f(s.y - HEIGHT - 10 + lower)}px) translateY(-100%)`;
+          : `translate(${f(bx)}px, ${f(s.y + (lower - HEIGHT) * size - 10)}px) translateY(-100%)`;
         b.style.setProperty('--tail', `${f(clamp(s.x - bx, 12, w - 12))}px`);
       }
     };
 
     const update = (now: number, dt: number) => {
       if (now - s.perchesAt > 600) refreshPerches(now);
+      s.k = approach(s.k, miniMeSizes[getMiniMeSize()].scale, 9, dt);
+      // Leaving: once the wave is done, pop out.
+      if (s.leaving && now >= s.leaving && s.mode !== 'pop') {
+        s.mode = 'pop';
+        s.pop = 0;
+        s.popTo = null;
+        s.activity = null;
+      }
+      // Pressed and held (not dragged): a trick.
+      const g = s.grab;
+      if (g.id !== -1 && !g.moved && !g.held && now - g.at > HOLD) {
+        g.held = true;
+        doTrick(now);
+      }
+      if (s.wantTrick && s.mode === 'idle' && s.activity !== 'twirl') {
+        s.wantTrick = false;
+        doTrick(now);
+      }
       // A requested twirl got cut short (knocked, dragged, new page): still change.
       if (s.outfitTo !== null && s.activity !== 'twirl') nextOutfit(true);
       if (now > s.blinkAt + 140) s.blinkAt = now + 2200 + Math.random() * 3000;
@@ -1052,7 +1202,11 @@ export function MiniMe() {
             } catch {
               // Storage blocked: greet every visit rather than never.
             }
-            s.pending = { text: greeted && line ? line : miniMe.greeting, at: now + 600 };
+            const hello = `${timeOfDayLine()} ${miniMe.greeting}`;
+            s.pending = {
+              text: returning ? miniMe.show.hello : greeted && line ? line : hello,
+              at: now + 600,
+            };
             s.pageTalked = path;
           }
           s.firstArrival = false;
@@ -1061,11 +1215,21 @@ export function MiniMe() {
 
       // Keep standing on her perch as the layout shifts (expanding rows, fonts, resizes).
       if (s.perch && (s.mode === 'idle' || s.mode === 'walk')) {
-        const fresh = s.perch.el.isConnected ? measure(s.perch.el) : null;
+        const node = s.perch.el;
+        const fresh = node.isConnected ? measure(node, s.perch.landmark, false) : null;
         if (fresh) {
           s.perch = fresh;
           s.y = fresh.y;
           s.x = spot(fresh, s.x);
+        } else if (!s.perch.landmark && node.isConnected && node.closest('[hidden]') === null) {
+          // The card or row under her closed or vanished: she drops onto whatever is below.
+          s.perch = null;
+          s.mode = 'air';
+          s.hop = null;
+          s.vx = 0;
+          s.vy = 0;
+          s.activity = null;
+          s.y += 4;
         } else {
           s.perch = null;
           arriveRef.current = true;
@@ -1075,6 +1239,13 @@ export function MiniMe() {
       switch (s.mode) {
         case 'pop': {
           s.pop += dt / (s.pop < 1 ? 0.14 : 0.32);
+          if (s.leaving && s.pop >= 1) {
+            s.pop = 1;
+            s.leaving = 0;
+            setMiniMeHidden(true);
+            showToast(miniMe.hide.toast);
+            break;
+          }
           if (s.pop >= 1 && s.popTo) {
             s.perch = s.popTo.perch;
             s.x = s.popTo.x;
@@ -1108,12 +1279,13 @@ export function MiniMe() {
             letGo();
             break;
           }
-          s.y = line + GRIP;
+          s.y = line + GRIP * s.k;
           // Follow the cursor along the line, hand over hand.
           const ptr = s.pointer;
           if (ptr.at > -Infinity) {
             s.walkTo = clamp(ptr.cx + scrollX, scrollX + 14, scrollX + innerWidth - 14);
           }
+          s.walkTo = clamp(s.walkTo, scrollX + 14, scrollX + innerWidth - 14);
           const togo = s.walkTo - s.x;
           let target = 0;
           if (Math.abs(togo) > 4) {
@@ -1141,7 +1313,7 @@ export function MiniMe() {
           const hop = s.hop;
           // Thrown up to the header: she grabs its bottom line and hangs.
           const line = hop ? null : lineY();
-          if (line !== null && s.vy < 0 && s.y - GRIP <= line) {
+          if (line !== null && s.vy < 0 && s.y - GRIP * s.k <= line) {
             startHang(line);
             break;
           }
@@ -1155,12 +1327,14 @@ export function MiniMe() {
               const p = perch.fixed ? (measure(perch.el) ?? perch) : perch;
               if (s.x < p.left - 6 || s.x > p.right + 6) continue;
               if (p.y < s.y - s.vy * dt - 1 || p.y > s.y) continue;
-              under = p;
+              // The first surface she falls onto: the highest one crossed this frame.
+              if (!under || p.y < under.y) under = p;
             }
             if (under) {
               land(under, spot(under, s.x));
             } else if (s.y > scrollY + innerHeight + 40) {
               s.knocked = false;
+              s.placed = false;
               s.mode = 'idle';
               const back = visiblePerch();
               if (back) startPop(back, back.left + 30);
@@ -1170,7 +1344,7 @@ export function MiniMe() {
         }
         case 'drag':
           s.x = s.pointer.cx + scrollX;
-          s.y = s.pointer.cy + scrollY + 42;
+          s.y = s.pointer.cy + scrollY + 42 * s.k;
           break;
         case 'idle': {
           if (s.activity === 'twirl') {
@@ -1224,7 +1398,7 @@ export function MiniMe() {
 
       // Go where the reader is: the cursor rests, or a tap on a touch screen.
       const ptr = s.pointer;
-      if (!ptr.handled && (ptr.touch || now - ptr.at > 800) && !ptr.over) {
+      if (!ptr.handled && (ptr.touch || now - ptr.at > 800) && !ptr.over && now > s.stayUntil) {
         ptr.handled = true;
         const px = ptr.cx + scrollX;
         const py = ptr.cy + scrollY;
@@ -1238,6 +1412,28 @@ export function MiniMe() {
     };
 
     const readyLayer = () => layer.style.setProperty('opacity', '1');
+    const resize = (by: number) => {
+      const name = setMiniMeSize(getMiniMeSize() + by);
+      say(miniMe.sizes[name]);
+    };
+    /** Hovering a social link or the resume: she says what's behind it (now and then). */
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const link = (e.target as Element | null)?.closest?.('a[href]') ?? null;
+      if (link === s.linkEl) return;
+      s.linkEl = link;
+      const now = performance.now();
+      if (!link || s.leaving || now - s.linkAt < 4000) return;
+      if (s.mode !== 'idle' && s.mode !== 'walk' && s.mode !== 'hang') return;
+      if (s.activity === 'sleep' || s.activity === 'twirl') return;
+      const href = link.getAttribute('href') ?? '';
+      const comment = miniMe.links.find((l) => href.startsWith(l.match));
+      if (!comment) return;
+      s.linkAt = now;
+      say(comment.line);
+    };
+    window.addEventListener('pointerover', onOver, { passive: true });
+    const stopHide = handleHideRequests(() => leaveRef.current());
 
     if (reduceMotion) {
       // Still: stand on the page title, keep up with layout, and talk when tapped.
@@ -1252,8 +1448,29 @@ export function MiniMe() {
         draw(performance.now(), 1);
         readyLayer();
       };
+      // Still, but she still talks, resizes, and can be sent away (no wave, no pop).
+      s.k = miniMeSizes[getMiniMeSize()].scale;
       const onTap = () => say();
+      const onStillKey = (e: KeyboardEvent) => {
+        if (e.target !== hit) return;
+        if (e.key === '+' || e.key === '=') resize(1);
+        else if (e.key === '-' || e.key === '_') resize(-1);
+        else if (e.key === 'Enter' || e.key === ' ') say();
+        else return;
+        e.preventDefault();
+        s.k = miniMeSizes[getMiniMeSize()].scale;
+        draw(performance.now(), 1);
+      };
       hit.addEventListener('click', onTap);
+      hit.addEventListener('keydown', onStillKey);
+      leaveRef.current = () => {
+        setMiniMeHidden(true);
+        showToast(miniMe.hide.toast);
+      };
+      const stopTricks = handleTrickRequests(() => {
+        const lines = [...Object.values(miniMe.moves), ...Object.values(miniMe.activities)];
+        say(lines[Math.floor(Math.random() * lines.length)]);
+      });
       const stopRequests = handleOutfitRequests((index) => {
         setOutfitIndex(index);
         draw(performance.now(), 1);
@@ -1262,17 +1479,23 @@ export function MiniMe() {
       const ro = new ResizeObserver(place);
       ro.observe(document.body);
       const timer = window.setInterval(() => {
-        if (arriveRef.current) {
+        const scale = miniMeSizes[getMiniMeSize()].scale;
+        if (arriveRef.current || scale !== s.k) {
           arriveRef.current = false;
+          s.k = scale;
           place();
         }
       }, 200);
       place();
       return () => {
         stopRequests();
+        stopTricks();
+        stopHide();
         ro.disconnect();
         window.clearInterval(timer);
+        window.removeEventListener('pointerover', onOver);
         hit.removeEventListener('click', onTap);
+        hit.removeEventListener('keydown', onStillKey);
       };
     }
 
@@ -1288,7 +1511,7 @@ export function MiniMe() {
       s.lastMove = { x: e.clientX, y: e.clientY, t: now };
       const px = e.clientX + scrollX;
       const py = e.clientY + scrollY;
-      const through = Math.abs(px - s.x) < 12 && py < s.y + 2 && py > s.y - HEIGHT + 4;
+      const through = Math.abs(px - s.x) < 12 * s.k && py < s.y + 2 && py > s.y - HEIGHT * s.k + 4;
       if (through && speed > 0.9 && gap < 60 && s.mode === 'hang') {
         s.swingV += clamp(vx * 0.003, -5, 5);
       } else if (through && speed > 0.9 && gap < 60 && (s.mode === 'idle' || s.mode === 'walk')) {
@@ -1328,14 +1551,17 @@ export function MiniMe() {
       s.pointer = { ...s.pointer, at: -Infinity, handled: true };
     };
     const onGrab = (e: PointerEvent) => {
-      if (s.mode === 'pop' || s.mode === 'air') return;
+      if (s.mode === 'pop' || s.mode === 'air' || s.leaving) return;
+      if ((e.target as Element).closest('[data-mini-close]')) return;
       e.stopPropagation();
       hit.setPointerCapture(e.pointerId);
       s.grab = {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
+        at: performance.now(),
         moved: false,
+        held: false,
         px: e.clientX,
         py: e.clientY,
         vx: 0,
@@ -1371,18 +1597,37 @@ export function MiniMe() {
       delete hit.dataset.dragging;
       const now = performance.now();
       wake(now);
+      // Held for a trick: letting go is not a tap.
+      if (g.held && !g.moved) return;
       if (g.moved) {
         // Let go near the header line: grab it. Otherwise she's thrown with the flick.
         const line = lineY();
-        if (line !== null && Math.abs(s.y - GRIP - line) < 22) {
+        if (line !== null && Math.abs(s.y - GRIP * s.k - line) < 22) {
           s.vx = 0;
           s.vy = 0;
           startHang(line);
           return;
         }
         const fresh = now - lastGrabMove < 90;
+        // Set down gently with her feet just past a surface's top edge (your finger is on
+        // her body, so her feet hang below it): she steps up onto it instead of falling past.
+        if (!fresh || Math.hypot(g.vx, g.vy) < 400) {
+          let onto: Perch | null = null;
+          for (const p of s.perches) {
+            if (p.fixed || s.x < p.left - 6 || s.x > p.right + 6) continue;
+            if (p.y > s.y || s.y - p.y > 28 * s.k) continue;
+            if (!onto || p.y > onto.y) onto = p;
+          }
+          if (onto) {
+            s.placed = true;
+            s.vy = 0;
+            land(onto, spot(onto, s.x));
+            return;
+          }
+        }
         s.mode = 'air';
         s.hop = null;
+        s.placed = true;
         s.vx = fresh ? clamp(g.vx * 0.3, -300, 300) : 0;
         s.vy = (fresh ? clamp(g.vy * 0.45, -1300, 300) : 0) - 60;
         // A hard throw gets a somersault.
@@ -1394,6 +1639,16 @@ export function MiniMe() {
         letGo();
         return;
       }
+      // On touch screens the × shows for a few seconds after a tap.
+      if (e.pointerType === 'touch') {
+        hit.dataset.touched = '';
+        window.clearTimeout(touchedTimer);
+        touchedTimer = window.setTimeout(() => delete hit.dataset.touched, 3500);
+      }
+      tap(now);
+    };
+    let touchedTimer = 0;
+    const tap = (now: number) => {
       s.taps = [...s.taps.filter((at) => now - at < 600), now];
       if (s.taps.length >= 3) {
         s.taps = [];
@@ -1408,6 +1663,103 @@ export function MiniMe() {
         s.activity = 'wave';
         s.activityUntil = now + 1400;
       }
+    };
+
+    /** The nearest surface in a direction from her (for the arrow keys). */
+    const nearest = (test: (p: Perch) => boolean, score: (p: Perch) => number) => {
+      let best: Perch | null = null;
+      for (const p of s.perches) {
+        if (p.el === s.perch?.el || !test(p)) continue;
+        if (!best || score(p) < score(best)) best = p;
+      }
+      return best;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target !== hit) return;
+      const now = performance.now();
+      const standing = s.mode === 'idle' || s.mode === 'walk';
+      const key = e.key;
+      wake(now);
+      if (key === 'Enter' || key === ' ') {
+        if (s.mode === 'hang') letGo();
+        else tap(now);
+      } else if (key === 't' || key === 'T') {
+        doTrick(now);
+      } else if (key === '+' || key === '=') {
+        resize(1);
+      } else if (key === '-' || key === '_') {
+        resize(-1);
+      } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        const dir = key === 'ArrowLeft' ? -1 : 1;
+        if (s.mode === 'hang') {
+          s.pointer = { ...s.pointer, at: -Infinity, handled: true };
+          s.walkTo = s.x + dir * 48;
+        } else if (standing && s.perch) {
+          const edge = dir < 0 ? s.perch.left + 10 : s.perch.right - 10;
+          s.stayUntil = now + STAY;
+          if (Math.abs(s.x - edge) > 2) {
+            // Walk along what she's on, a step at a time.
+            moveAlong(s.perch, s.x + dir * 48);
+          } else {
+            // At the end: hop to the next surface over, if there's one close by.
+            const v = viewBand();
+            const next = nearest(
+              (p) =>
+                !p.fixed &&
+                p.y > v.top &&
+                p.y < v.bottom &&
+                Math.abs(p.y - s.y) < 160 &&
+                (dir < 0 ? p.right < s.x : p.left > s.x),
+              (p) => Math.abs(dir < 0 ? s.x - p.right : p.left - s.x) + Math.abs(p.y - s.y)
+            );
+            if (next) {
+              s.placed = true;
+              hop(next, dir < 0 ? next.right - 10 : next.left + 10);
+            }
+          }
+        }
+      } else if (key === 'ArrowUp' && standing) {
+        // Up onto the surface above her, or up to the header line to hang.
+        const v = viewBand();
+        const above = nearest(
+          (p) =>
+            !p.fixed &&
+            p.y < s.y - 8 &&
+            p.y > Math.max(v.top, s.y - 240) &&
+            s.x > p.left - 60 &&
+            s.x < p.right + 60,
+          (p) => s.y - p.y
+        );
+        const line = lineY();
+        if (above) {
+          s.placed = true;
+          hop(above, spot(above, s.x));
+        } else if (line !== null && s.y - line < 260 && !s.perch?.fixed) {
+          s.mode = 'air';
+          s.hop = null;
+          s.activity = null;
+          s.vx = 0;
+          s.vy = -Math.sqrt(2 * GRAVITY * (s.y - GRIP * s.k - line + 12));
+        } else if (s.perch) {
+          hop(s.perch, s.x);
+        }
+      } else if (key === 'ArrowDown') {
+        if (s.mode === 'hang') {
+          letGo();
+        } else if (standing && s.perch && !s.perch.fixed) {
+          // Step off: she falls onto whatever is below.
+          s.mode = 'air';
+          s.hop = null;
+          s.activity = null;
+          s.placed = true;
+          s.vx = 0;
+          s.vy = 60;
+          s.y += 4;
+        }
+      } else {
+        return;
+      }
+      e.preventDefault();
     };
 
     // Asked from elsewhere (⌘K, the terminal): twirl into it if she's standing, else just change.
@@ -1446,6 +1798,8 @@ export function MiniMe() {
     hit.addEventListener('pointermove', onGrabMove);
     hit.addEventListener('pointerup', onRelease);
     hit.addEventListener('pointercancel', onRelease);
+    hit.addEventListener('keydown', onKey);
+    const stopTricks = handleTrickRequests(() => doTrick(performance.now()));
 
     let raf = 0;
     let last = performance.now();
@@ -1471,6 +1825,11 @@ export function MiniMe() {
     return () => {
       stopRequests();
       stopToasts();
+      stopTricks();
+      stopHide();
+      window.clearTimeout(touchedTimer);
+      window.removeEventListener('pointerover', onOver);
+      hit.removeEventListener('keydown', onKey);
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('pointermove', onMove);
@@ -1482,17 +1841,17 @@ export function MiniMe() {
       hit.removeEventListener('pointerup', onRelease);
       hit.removeEventListener('pointercancel', onRelease);
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, hidden]);
 
+  if (hidden) return null;
   const line = 'var(--mini-line)';
   const sleeveWidth = outfit.sleeves === 'short' ? 3 : 2.4;
   return (
     <div
       ref={layerRef}
-      aria-hidden
       className="pointer-events-none absolute top-0 left-0 z-40 opacity-0 print:hidden"
     >
-      <svg ref={svgRef} className="absolute top-0 left-0 h-px w-px overflow-visible">
+      <svg aria-hidden ref={svgRef} className="absolute top-0 left-0 h-px w-px overflow-visible">
         <defs>
           {/* Fabric for her outfits */}
           <pattern id="mm-ribs" width={1.5} height={4} patternUnits="userSpaceOnUse">
@@ -1856,13 +2215,32 @@ export function MiniMe() {
         ))}
       </svg>
 
+      {/* She's a control: drag, tap, hold, or focus her and use the keys in her label. */}
       <div
         ref={hitRef}
-        className="pointer-events-auto absolute top-0 left-0 h-[50px] w-[26px] cursor-pointer touch-none"
-      />
+        role="button"
+        tabIndex={0}
+        aria-label={miniMe.keyboardLabel}
+        className="group/mini pointer-events-auto absolute top-0 left-0 h-[50px] w-[26px] cursor-pointer touch-none rounded-lg outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ink)]"
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <button
+          type="button"
+          data-mini-close
+          aria-label={miniMe.hide.title}
+          onClick={(e) => {
+            e.stopPropagation();
+            leaveRef.current();
+          }}
+          className="group pointer-events-none absolute -top-2 -right-3 flex size-4 items-center justify-center rounded-full bg-[var(--foreground)] text-[var(--background)] opacity-0 transition-opacity group-focus-within/mini:pointer-events-auto group-focus-within/mini:opacity-100 group-hover/mini:pointer-events-auto group-hover/mini:opacity-100 group-data-[dragging]/mini:opacity-0! group-data-[touched]/mini:pointer-events-auto group-data-[touched]/mini:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ink)] pointer-coarse:size-5"
+        >
+          <CloseIcon className="size-2.5" />
+          <IconTooltip label={miniMe.hide.title} />
+        </button>
+      </div>
 
       {bubble ? (
-        <div ref={bubbleRef} className="absolute top-0 left-0">
+        <div ref={bubbleRef} aria-hidden className="absolute top-0 left-0">
           <div
             key={bubble.id}
             className="mini-bubble relative rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-caption whitespace-nowrap text-[var(--foreground)] elevation-popover"

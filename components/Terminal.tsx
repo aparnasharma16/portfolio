@@ -12,11 +12,21 @@ import {
   experience,
   featuredWins,
   groupExperience,
+  miniMe,
   profile,
   siteNav,
   stack,
 } from '@/lib/portfolio-data';
-import { changeOutfit } from '@/lib/mini-me';
+import {
+  changeOutfit,
+  getMiniMeSize,
+  isMiniMeHidden,
+  miniMeSizes,
+  requestHide,
+  requestTrick,
+  setMiniMeHidden,
+  setMiniMeSize,
+} from '@/lib/mini-me';
 import { toggleTheme } from '@/lib/theme';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -436,6 +446,50 @@ const commands: Record<string, CommandDef> = {
         <Ok>
           {query ? `Changing into ${wardrobe[index].name.toLowerCase()}.` : 'Changing outfit.'}
         </Ok>
+      );
+    },
+  },
+  mini: {
+    summary: `${miniMe.name}: mini trick, mini size <small|medium|large>, mini hide, mini show`,
+    args: ['trick', 'size', 'hide', 'show'],
+    run: (args) => {
+      const [sub = '', value = ''] = args.map((arg) => arg.toLowerCase());
+      if (sub === 'trick') {
+        requestTrick();
+        return <Ok>{miniMe.name} is doing a trick. Close the terminal to watch.</Ok>;
+      }
+      if (sub === 'hide') {
+        if (isMiniMeHidden()) return <Muted>{miniMe.name} is already on a break.</Muted>;
+        requestHide();
+        return <Ok>{miniMe.name} waves goodbye.</Ok>;
+      }
+      if (sub === 'show') {
+        setMiniMeHidden(false);
+        return <Ok>{miniMe.name} is back.</Ok>;
+      }
+      if (sub === 'size') {
+        const steps: Record<string, number> = { bigger: 1, larger: 1, smaller: -1 };
+        const named = miniMeSizes.findIndex((size) => size.name === value);
+        if (!value) {
+          return <Out>{miniMeSizes[getMiniMeSize()].name}</Out>;
+        }
+        if (named < 0 && !(value in steps)) {
+          return <Muted>Sizes: {miniMeSizes.map((size) => size.name).join(', ')}.</Muted>;
+        }
+        const name = setMiniMeSize(named >= 0 ? named : getMiniMeSize() + steps[value]);
+        return (
+          <Ok>
+            {miniMe.name} is now {name}.
+          </Ok>
+        );
+      }
+      return (
+        <Out>
+          <div>mini trick: a random trick</div>
+          <div>mini size [small | medium | large | bigger | smaller]</div>
+          <div>mini hide / mini show</div>
+          <div>outfit: change her outfit</div>
+        </Out>
       );
     },
   },

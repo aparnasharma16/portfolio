@@ -713,6 +713,47 @@ export const miniMe = {
     title: `Change Mini ${profile.name.split(' ')[0]}’s outfit`,
     description: 'She twirls into the next look',
   },
+  /** The other ⌘K actions and the terminal's `mini` command. */
+  name: `Mini ${profile.name.split(' ')[0]}`,
+  /** Her accessible name, with the keys she answers to once focused. */
+  keyboardLabel: `Mini ${profile.name.split(' ')[0]}. Enter says hi, T does a trick, arrow keys walk and hop, plus and minus resize her.`,
+  trick: { title: `Ask Mini ${profile.name.split(' ')[0]} for a trick`, description: 'Shortcut T' },
+  resize: {
+    title: `Resize Mini ${profile.name.split(' ')[0]}`,
+    description: 'Small, medium, or large',
+  },
+  hide: {
+    title: `Hide Mini ${profile.name.split(' ')[0]}`,
+    description: 'She’ll wave goodbye',
+    bye: 'Bye for now!',
+    toast: `Mini ${profile.name.split(' ')[0]} is taking a break. Bring her back from ⌘K.`,
+  },
+  show: {
+    title: `Bring back Mini ${profile.name.split(' ')[0]}`,
+    description: 'She’s on a break',
+    hello: 'I’m back!',
+  },
+  /** What she says about her new size. */
+  sizes: { small: 'Fun size!', medium: 'Just right.', large: 'Now you can see me!' },
+  /** Said with the first greeting, by the visitor's time of day. */
+  timeOfDay: {
+    morning: 'Good morning!',
+    afternoon: 'Good afternoon!',
+    evening: 'Good evening!',
+    night: 'Up late? Me too.',
+  },
+  /** Hovering a link to these: she says what's behind it. */
+  links: [
+    { match: profile.links.email, line: 'My inbox is open.' },
+    { match: profile.links.linkedin, line: 'Let’s connect!' },
+    { match: profile.links.github, line: 'My side projects live here.' },
+    { match: profile.links.twitter, line: 'I post here now and then.' },
+    { match: profile.links.instagram, line: 'Life away from the keyboard.' },
+    { match: profile.resumePdfPath, line: 'All of me on one page.' },
+    { match: '/resume', line: 'All of me on one page.' },
+  ],
+  /** Landing somewhere new: a card, a button, a chip. */
+  landed: ['Nice view from here.', 'Comfy.', 'This’ll do.'],
   /** What she says when you arrive on each page. */
   pages: {
     '/': 'Home sweet home. Have a look around!',
@@ -723,7 +764,8 @@ export const miniMe = {
     '/blog': 'My notes and write-ups.',
   } as Record<string, string>,
   tips: [
-    'Drag me onto any heading.',
+    'Drag me onto anything: cards, buttons, headings.',
+    'Press and hold me for a trick.',
     'Tap me three times for a new outfit.',
     'Press ` to open my terminal.',
     'Swipe past me fast. I dare you.',

@@ -14,13 +14,27 @@ import {
   TerminalIcon,
   TrendingUpIcon,
   UsersIcon,
+  EyeIcon,
+  EyeOffIcon,
+  ResizeIcon,
+  SparklesIcon,
 } from '@/components/icons';
 import { navIcons } from '@/components/navIcons';
 import { TechGlyph } from '@/components/TechChip';
 import { openTerminal } from '@/components/TerminalLauncher';
 import { showToast } from '@/components/Toast';
 import { addLightDismissFallback } from '@/lib/dialog';
-import { changeOutfit } from '@/lib/mini-me';
+import {
+  changeOutfit,
+  getMiniMeSize,
+  miniMeSizes,
+  requestHide,
+  requestTrick,
+  setMiniMeHidden,
+  setMiniMeSize,
+  useMiniMeHidden,
+  useMiniMeSize,
+} from '@/lib/mini-me';
 import { miniMe, profile, siteNav } from '@/lib/portfolio-data';
 import { contentIndex, type ContentGroup } from '@/lib/search-index';
 import { toggleTheme, useIsDark } from '@/lib/theme';
@@ -112,6 +126,8 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isDark = useIsDark();
+  const miniHidden = useMiniMeHidden();
+  const miniSize = useMiniMeSize();
   const listId = useId();
 
   const [query, setQuery] = useState('');
@@ -239,6 +255,44 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
         run: () => changeOutfit(),
       },
       {
+        id: 'mini-trick',
+        group: 'Actions',
+        title: miniMe.trick.title,
+        description: miniMe.trick.description,
+        keywords: ['trick', 'mini', 'avatar', 'dance', 'play', 'fun', 'hobby'],
+        icon: <SparklesIcon className={iconClass} />,
+        run: requestTrick,
+      },
+      {
+        id: 'mini-size',
+        group: 'Actions',
+        title: miniMe.resize.title,
+        description: `Now ${miniMeSizes[miniSize].name}`,
+        keywords: ['size', 'resize', 'bigger', 'smaller', 'larger', 'mini', 'avatar', 'zoom'],
+        icon: <ResizeIcon className={iconClass} />,
+        // Small, medium, large, then back to small.
+        run: () => setMiniMeSize((getMiniMeSize() + 1) % miniMeSizes.length),
+      },
+      miniHidden
+        ? {
+            id: 'mini-show',
+            group: 'Actions',
+            title: miniMe.show.title,
+            description: miniMe.show.description,
+            keywords: ['show', 'bring back', 'mini', 'avatar', 'unhide'],
+            icon: <EyeIcon className={iconClass} />,
+            run: () => setMiniMeHidden(false),
+          }
+        : {
+            id: 'mini-hide',
+            group: 'Actions',
+            title: miniMe.hide.title,
+            description: miniMe.hide.description,
+            keywords: ['hide', 'mini', 'avatar', 'remove', 'close', 'away'],
+            icon: <EyeOffIcon className={iconClass} />,
+            run: requestHide,
+          },
+      {
         id: 'linkedin',
         group: 'Actions',
         title: 'Open LinkedIn',
@@ -257,7 +311,7 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
         run: () => window.open(profile.links.github, '_blank', 'noopener,noreferrer'),
       },
     ],
-    [router, navigate, isDark]
+    [router, navigate, isDark, miniHidden, miniSize]
   );
 
   /** Groups in display order; `results` is the same items flattened for keyboard nav. */

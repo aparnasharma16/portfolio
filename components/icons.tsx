@@ -388,6 +388,46 @@ export function ShirtIcon({ className }: IconProps) {
   );
 }
 
+/** Mini-me: ask for a trick. */
+export function SparklesIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M11 3 9.6 7.6 5 9l4.6 1.4L11 15l1.4-4.6L17 9l-4.6-1.4Z" />
+      <path d="M18 14v4M16 16h4M6 17v3M4.5 18.5h3" />
+    </StrokeIcon>
+  );
+}
+
+/** Mini-me: change her size. */
+export function ResizeIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+    </StrokeIcon>
+  );
+}
+
+/** Mini-me: hide her. */
+export function EyeOffIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c4.6 0 8.4 3 9.8 7a10.7 10.7 0 0 1-2.4 3.7" />
+      <path d="M6.6 6.6A10.8 10.8 0 0 0 2.2 12c1.4 4 5.2 7 9.8 7a10.3 10.3 0 0 0 5.4-1.6" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" />
+    </StrokeIcon>
+  );
+}
+
+/** Mini-me: bring her back. */
+export function EyeIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M2.2 12C3.6 8 7.4 5 12 5s8.4 3 9.8 7c-1.4 4-5.2 7-9.8 7s-8.4-3-9.8-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </StrokeIcon>
+  );
+}
+
 export function CoffeeIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

@@ -84,7 +84,7 @@ function StudySummary({ study }: { study: CaseStudy }) {
 function Artifacts({ items }: { items: readonly string[] }) {
   return (
     <details className="group mt-5">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-small font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--chip-bg)] px-3 py-1.5 text-small font-medium text-[var(--foreground)] elevation-button transition-colors hover:bg-[var(--secondary)] [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">Show the {items.length} components</span>
         <span className="hidden group-open:inline">Hide components</span>
       </summary>

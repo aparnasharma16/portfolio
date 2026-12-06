@@ -1,4 +1,5 @@
 import { CompanyLogo } from '@/components/CompanyLogo';
+import { ChevronRightIcon } from '@/components/icons';
 import {
   ChevronIndicator,
   DisclosureGroup,
@@ -100,10 +101,11 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                     {hasMore ? (
                       <IntentLink
                         href={`/work#${roleAnchor(latest)}`}
-                        className="touch-target mt-1.5 -ml-2 inline-block rounded-lg px-2 py-1 text-small font-medium text-[var(--muted-fg)] tabular-nums transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
+                        className="group touch-target mt-1.5 -ml-2 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-small font-medium text-[var(--muted-fg)] tabular-nums transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
                       >
                         See all {latest.highlights.length} points
                         <span className="sr-only"> for {group.company}</span>
+                        <ChevronRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                       </IntentLink>
                     ) : null}
                     <TechChipList items={latest.tech.slice(0, 6)} size="sm" className="mt-3" />

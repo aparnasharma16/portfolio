@@ -14,8 +14,14 @@ const styles = {
   md: { frame: 'h-11 w-11 rounded-xl text-body', image: 'p-1.5', px: 44 },
 } as const;
 
+/** Up to two initials ("ONS Tech" → "OT"), so a missing logo still reads as a mark. */
 function monogram(name: string) {
-  return name.trim().charAt(0).toUpperCase();
+  return name
+    .split(/\s+/)
+    .filter((word) => /^[a-z0-9]/i.test(word))
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
 }
 
 /**
@@ -40,7 +46,7 @@ export function CompanyLogo({ src, name, size = 'md' }: CompanyLogoProps) {
 
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--card)] font-semibold text-[var(--muted-fg)] ${variant.frame}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--secondary)] font-semibold tracking-tight text-[var(--foreground)] [&:has(img)]:bg-[var(--card)] ${variant.frame}`}
       aria-hidden
     >
       {image ? <LogoImage {...image} /> : null}

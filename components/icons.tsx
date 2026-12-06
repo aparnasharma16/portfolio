@@ -74,6 +74,52 @@ export function ChevronRightIcon({ className }: IconProps) {
   );
 }
 
+export function ArrowUpIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className} strokeWidth={2}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </StrokeIcon>
+  );
+}
+
+export function TerminalIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m5 8 4 4-4 4" />
+      <path d="M12 16h7" />
+    </StrokeIcon>
+  );
+}
+
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className} strokeWidth={2}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </StrokeIcon>
+  );
+}
+
+/** Chevrons pointing apart: "expand all". */
+export function ExpandAllIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className} strokeWidth={2}>
+      <path d="m7 15 5 5 5-5" />
+      <path d="m7 9 5-5 5 5" />
+    </StrokeIcon>
+  );
+}
+
+/** Chevrons pointing together: "collapse all". */
+export function CollapseAllIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className} strokeWidth={2}>
+      <path d="m7 20 5-5 5 5" />
+      <path d="m7 4 5 5 5-5" />
+    </StrokeIcon>
+  );
+}
+
 /* ---------- Brands ---------- */
 
 export function XBrandIcon({ className }: IconProps) {

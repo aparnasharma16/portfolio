@@ -1,5 +1,6 @@
 'use client';
 
+import { IconTooltip } from '@/components/IconTooltip';
 import { MoonIcon, SunIcon } from '@/components/icons';
 import { toggleTheme, useThemeSync } from '@/lib/theme';
 
@@ -14,7 +15,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="touch-target flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted-fg)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+      className="group touch-target flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--chip-bg)] text-[var(--muted-fg)] elevation-button transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
     >
       <span className="dark:hidden">
         <MoonIcon className="h-3.5 w-3.5" />
@@ -24,6 +25,16 @@ export function ThemeToggle() {
         <SunIcon className="h-3.5 w-3.5" />
         <span className="sr-only">Switch to light theme</span>
       </span>
+      <IconTooltip
+        side="bottom"
+        align="end"
+        label={
+          <>
+            <span className="dark:hidden">Dark theme</span>
+            <span className="hidden dark:inline">Light theme</span>
+          </>
+        }
+      />
     </button>
   );
 }

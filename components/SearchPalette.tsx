@@ -10,12 +10,15 @@ import {
   MoonIcon,
   SearchIcon,
   SunIcon,
+  TerminalIcon,
   TrendingUpIcon,
   UsersIcon,
 } from '@/components/icons';
 import { navIcons } from '@/components/navIcons';
 import { TechGlyph } from '@/components/TechChip';
+import { openTerminal } from '@/components/TerminalLauncher';
 import { showToast } from '@/components/Toast';
+import { addLightDismissFallback } from '@/lib/dialog';
 import { profile, siteNav } from '@/lib/portfolio-data';
 import { contentIndex, type ContentGroup } from '@/lib/search-index';
 import { toggleTheme, useIsDark } from '@/lib/theme';
@@ -89,35 +92,6 @@ function matchScore(command: Command, query: string): number | null {
   if (title.includes(` ${query}`)) return 1;
   if (title.includes(query)) return 2;
   return 3;
-}
-
-/**
- * Light dismiss (click the backdrop to close) where `<dialog closedby="any">` isn't
- * supported yet. Tests the pointer position, not the event target, since the dialog is
- * also the target for its own padding; press and release must both land outside.
- */
-function addLightDismissFallback(dialog: HTMLDialogElement) {
-  if ('closedBy' in HTMLDialogElement.prototype) return () => {};
-  const outside = (event: PointerEvent) => {
-    const rect = dialog.getBoundingClientRect();
-    return (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    );
-  };
-  let pressedOutside = false;
-  const onDown = (event: PointerEvent) => (pressedOutside = outside(event));
-  const onUp = (event: PointerEvent) => {
-    if (pressedOutside && outside(event)) dialog.close();
-  };
-  dialog.addEventListener('pointerdown', onDown);
-  dialog.addEventListener('pointerup', onUp);
-  return () => {
-    dialog.removeEventListener('pointerdown', onDown);
-    dialog.removeEventListener('pointerup', onUp);
-  };
 }
 
 type SearchPaletteProps = {
@@ -232,6 +206,15 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
         keywords: ['theme', 'dark', 'light', 'mode', 'appearance'],
         icon: isDark ? <SunIcon className={iconClass} /> : <MoonIcon className={iconClass} />,
         run: toggleTheme,
+      },
+      {
+        id: 'terminal',
+        group: 'Actions',
+        title: 'Open terminal',
+        description: 'Shortcut `',
+        keywords: ['terminal', 'cli', 'console', 'shell', 'command line'],
+        icon: <TerminalIcon className={iconClass} />,
+        run: openTerminal,
       },
       {
         id: 'linkedin',

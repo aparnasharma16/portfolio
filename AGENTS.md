@@ -69,8 +69,12 @@ publishing.
     compose `DisclosureTrigger` + `DisclosurePanel`. Bullets: `BulletList`.
   - Page chrome (header, footer, dock, toast): `SiteShell`. Theme state: `lib/theme.ts` (`useIsDark`,
     `toggleTheme`); style per theme with the `dark:` variant, never a JS-applied class.
+  - Dialogs: copy `SearchPalette` (native `<dialog>`, `addLightDismissFallback` from
+    `lib/dialog.ts`). The terminal (`Terminal`) opens from the header `TerminalButton`, `openTerminal()`, or the `` ` `` key
+    and builds every command from `lib/portfolio-data.ts`; add new content there, not in it.
   - Confirmations: `showToast()` from `components/Toast.tsx` (one shared region; never render a second one).
-  - Hover labels on icon-only controls: `IconTooltip`. Overlays: native `<dialog>` / `popover`.
+  - Hover labels on icon-only controls: `IconTooltip` (optional `hint`, `side`, `align`); never the
+    native `title` attribute. Overlays: native `<dialog>` / `popover`.
   - Social links: `SocialLinks`. Logos: `CompanyLogo` (has a monogram fallback).
   - Status dot and badge: `StatusDot` / `StatusBadge`.
   - Internal links: `IntentLink` (prefetches on hover, focus, or touch, not on scroll into
@@ -95,16 +99,21 @@ publishing.
 - **No gradients and no glassmorphism** (no `backdrop-blur`, no translucent surfaces). Surfaces
   are solid; elevation comes from a hairline border, or a small shadow only for floating UI
   (dock, toast, search dialog), using the `elevation-*` utilities in `app/globals.css` rather
-  than Tailwind's `shadow-*` / `ring-*`.
+  than Tailwind's `shadow-*` / `ring-*`. Buttons and button-like controls (header controls,
+  pills you press, "View all", "Expand all") are the one exception: they take the tactile
+  `elevation-button` (outline) or `elevation-button-solid` (primary) utility, which presses in
+  while held. Plain text links, rows, and static chips stay flat.
+- **Cursor:** everything clickable shows the pointer. `globals.css` sets it for buttons,
+  `summary`, and button roles; never override it back to the default arrow.
 - **One bold element per page.** On home it is the headline. Everything else stays quiet: rows,
   hairlines, and plain text before boxes. Use a box only for something you act on.
 - **Radius scale:** controls `rounded-lg`, containers `rounded-xl`, pills `rounded-full`.
 - **Color:** neutral tokens plus one accent, `--accent-ink`, used for focus rings and link
   states only. Green `--status` means "current / available" and nothing else.
-- **Type:** Hanken Grotesk only. Sentence case everywhere; no all-caps labels, no eyebrow text
+- **Type:** Hanken Grotesk only (the terminal extra is the one monospace surface). Sentence case everywhere; no all-caps labels, no eyebrow text
   above headings, no `→` glued onto link text, no "A · B · C" meta strings. Numbers that compare
   (dates, metrics) use `tabular-nums`.
-- **Motion answers the user** (expand, toast, dock tab). The only automatic motion is the home
+- **Motion answers the user** (expand, toast, dock tab, the page cross-fade on navigation). The only automatic motion is the home
   hero fading in on load. Never animate every section on scroll. Respect reduced motion.
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -116,3 +125,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

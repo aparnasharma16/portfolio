@@ -62,6 +62,32 @@
   --status: oklch(0.72 0.17 150);
   --status-bg: oklch(0.72 0.17 150 / 0.12);
   --status-fg: oklch(0.45 0.13 150);
+
+  /* Tactile controls (see the `elevation-button*` utilities): a 1px top highlight plus a
+     tight drop shadow, so buttons read as pressable without gradients or glass. */
+  --shadow-button:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.03);
+  --shadow-button-solid:
+    inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(0 0 0 / 0.85), 0 1px 2px rgb(0 0 0 / 0.25),
+    0 2px 6px -2px rgb(0 0 0 / 0.2);
+  --shadow-button-pressed: inset 0 1px 2px rgb(0 0 0 / 0.16);
+
+  /* The terminal (components/Terminal.tsx) is dark in both themes, so these have no dark
+     override. It is the one place with a wider palette, as in a real shell: commands and the
+     prompt take the dark-theme --accent-ink, numbers amber, success green, errors red. Every
+     tone clears WCAG AA on --terminal-bg. */
+  --terminal-bg: oklch(0.16 0 0);
+  --terminal-chrome: oklch(0.19 0 0);
+  --terminal-raised: oklch(0.25 0 0);
+  --terminal-border: oklch(1 0 0 / 10%);
+  --terminal-fg: oklch(0.86 0 0);
+  --terminal-strong: oklch(0.97 0 0);
+  --terminal-muted: oklch(0.66 0 0);
+  --terminal-accent: oklch(0.74 0.13 264);
+  --terminal-heading: oklch(0.82 0.09 205);
+  --terminal-metric: oklch(0.83 0.13 80);
+  --terminal-success: oklch(0.78 0.15 150);
+  --terminal-error: oklch(0.72 0.16 25);
 }
 
 /* Pinned light: keep native UI (scrollbars, form controls) light on a dark OS too. */
@@ -85,6 +111,10 @@
     --status: oklch(0.76 0.17 150);
     --status-bg: oklch(0.76 0.17 150 / 0.14);
     --status-fg: oklch(0.86 0.12 150);
+    --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-button-solid:
+      inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 8px -2px rgb(0 0 0 / 0.5);
+    --shadow-button-pressed: inset 0 1px 2px rgb(0 0 0 / 0.35);
   }
 }
 
@@ -169,6 +199,19 @@ body {
    (e.g. `focus-visible:outline-none` on the search input) can override it; unlayered CSS
    would beat every utility regardless of specificity. */
 @layer base {
+  /* Tailwind's preflight leaves buttons on the arrow cursor; everything clickable gets the
+     hand, so it is clear what can be pressed. */
+  :where(button, summary, label[for], select, [role='button'], [role='option'], [role='tab']):not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+    cursor: pointer;
+  }
+
+  :where(button, [role='button']):is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
@@ -298,6 +341,71 @@ html {
   }
 }
 
+/* Terminal: each new output settles in, and the prompt shakes once on an unknown command. */
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-entry {
+    animation: terminal-entry 0.16s ease-out both;
+  }
+
+  .terminal-shake {
+    animation: terminal-shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+}
+
+@keyframes terminal-entry {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes terminal-shake {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+
+/* Page change: the old page fades out quickly and the new one fades in, rising 4px. Only
+   the content area animates (SiteShell names it `.page`); the group's size morph is off, so
+   pages of different heights don't stretch mid-fade. Reduced motion: an instant swap. */
+::view-transition-group(.page) {
+  animation: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-fade-out 0.12s ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: page-fade-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Desktop nav: one underline that slides to the active link (anchor positioning). Drawn
    with a border so it survives forced-colors mode. Browsers without anchor positioning
    show the static underline inside the active link instead (`.nav-underline-fallback`). */
@@ -381,6 +489,23 @@ html {
   box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.4);
 }
 
+/* Buttons and button-like controls (see `--shadow-button*`). They press in while held. */
+@utility elevation-button {
+  box-shadow: var(--shadow-button);
+
+  &:active {
+    box-shadow: var(--shadow-button-pressed);
+  }
+}
+
+@utility elevation-button-solid {
+  box-shadow: var(--shadow-button-solid);
+
+  &:active {
+    box-shadow: var(--shadow-button-pressed);
+  }
+}
+
 /* A 2px page-colored ring that cuts a badge out of what it overlaps (the avatar's status dot). */
 @utility cutout-ring {
   box-shadow: 0 0 0 2px var(--background);
@@ -405,6 +530,12 @@ html {
     --border-strong: oklch(0.82 0 0);
     --subtle: oklch(0.6 0 0);
     --chip-bg: oklch(1 0 0);
+  }
+
+  /* Closed <details> (e.g. "Show N more" bullets) print their content too. */
+  details::details-content {
+    content-visibility: visible;
+    display: block;
   }
 
   [data-disclosure-panel],

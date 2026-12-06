@@ -17,6 +17,8 @@ export const profile = {
   yearsExperience: `${experienceYears} years`,
   /** Title of the home page hiring box. */
   hireHeadline: 'Hiring a senior or lead engineer?',
+  /** Short form of `availabilityNote`, for the avatar's status dot tooltip. */
+  availabilityLabel: 'Open to new roles',
   availabilityNote:
     'Open to senior and lead full-stack roles where I own the architecture, set the quality bar, and grow the engineers around me.',
   resumeLastUpdated: 'May 2026',
@@ -95,7 +97,7 @@ export const expertiseAreas: ExpertiseArea[] = [
     description:
       'Lead teams of up to 8 engineers: set technical direction, raise the bar through reviews and standards, and grow people into owners.',
     details: [
-      'Set architecture and delivery plans for the team, and owned release readiness.',
+      'Set architecture and delivery plans for the team, and led release readiness.',
       'Mentored engineers on React, testing, and maintainable patterns, helping juniors grow into confident feature owners.',
       'Introduced review standards, documentation habits, and release processes the team kept using.',
       'Stayed hands-on in the code while setting direction, so technical decisions stayed grounded.',
@@ -257,33 +259,32 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
-    title: 'Designing an embeddable bank payment journey',
+    title: 'Designing an embeddable payment experience',
     company: 'PayPal',
-    logo: '/logos/paypal.jpg',
+    logo: '/logos/paypal.svg',
     period: '2025 – Present',
-    context:
-      'A new way for customers to pay straight from their bank account, built once and embedded in more than one app.',
+    context: 'A new way for customers to pay, built once and embedded in more than one app.',
     problem:
-      'Bank payments leave the app, wait on the bank, and can fail in many ways. The journey had to stay clear for customers and be easy for other teams to embed.',
+      'Payments can be slow and can fail in many ways. The experience had to stay clear for customers and be easy for other teams to adopt.',
     ownership:
-      'Owned the web architecture and wrote the design: sequence and state diagrams, API contracts, and the failure and security cases. Set the micro-frontend boundary, made the frame-or-redirect call, and led the build from consent to confirmation while closing contract gaps with partner teams.',
+      'Led the frontend design and wrote the design documents, including the failure and security cases. Defined how other apps embed the experience, and led the build with the team while working through open questions with partner teams.',
     outcome:
-      'Host apps embed the journey through a typed contract without owning its logic. Every success and error state runs locally against a mock bank, and slow or failed steps end in a clear outcome instead of a dead end.',
+      'Other apps can add the experience without owning its logic, every success and error case can be tested locally, and slow or failed steps end in a clear outcome instead of a dead end.',
     tech: ['React', 'TypeScript', 'GraphQL', 'Node.js', 'Jest'],
   },
   {
-    title: 'Rebuilding an internal admin platform',
+    title: 'Rebuilding an internal operations platform',
     company: 'PayPal',
-    logo: '/logos/paypal.jpg',
+    logo: '/logos/paypal.svg',
     period: '2025 – Present',
     context:
-      'Teams use an internal admin platform to configure and approve their work. Its UI was being rebuilt, with the old and new versions running side by side.',
+      'Teams use an internal platform to configure and approve their work. Its interface was being rebuilt.',
     problem:
-      'The new version had to move from mock data to live services, support bulk import and export, and apply the right access rules for internal and external users, without slowing down as records grew.',
+      'The new version had to connect to live services, support bulk import and export, and apply the right access rules, without slowing down as data grew.',
     ownership:
-      'Wrote the high- and low-level designs, led import and export from design to release, and designed the approvals workflow and the REST APIs behind it. Set the frontend test strategy and made code quality a release gate.',
+      'Wrote the high- and low-level designs, led bulk import and export from design to release, and designed the approval workflow. Set the frontend test strategy and made code quality a release gate.',
     outcome:
-      'Approvals stay fast as volume grows, bad data is caught before it is saved, access rules are enforced on the server, and the codebase passes the CI quality gate.',
+      'Approvals stay fast as volume grows, bad data is caught before it is saved, and access rules are enforced consistently.',
     tech: ['React', 'TypeScript', 'Node.js', 'REST', 'Jest', 'Cypress'],
   },
   {
@@ -412,7 +413,7 @@ export const experience: ExperienceEntry[] = [
   {
     role: 'Senior Software Engineer – Full Stack Developer',
     company: 'PayPal',
-    logo: '/logos/paypal.jpg',
+    logo: '/logos/paypal.svg',
     location: 'Bengaluru, India',
     workType: 'On-Site',
     period: 'October 2025 – Present',
@@ -420,15 +421,12 @@ export const experience: ExperienceEntry[] = [
     current: true,
     tech: ['React', 'TypeScript', 'Node', 'REST', 'GraphQL', 'Jest', 'Cypress'],
     highlights: [
-      'Owned the web architecture for a new bank payment journey that runs inside two apps. Wrote the low-level design: architecture, sequence and state diagrams, API contracts, and the failure, security, and config design.',
-      'Wrote the high- and low-level designs for the next version of an internal admin platform: component architecture, state, API contracts, and how the old and new versions run side by side behind role-based access.',
-      'Drew the micro-frontend boundary for the payment journey: one embeddable component with a typed props-and-callbacks contract, so current and future host apps can add the flow without owning its logic.',
-      'Made the calls that shaped the payment flow: an embedded frame or a full-page redirect (with an automatic fallback when the frame is blocked), where payment state lives across the bank redirect, and one shared API layer instead of direct calls, so permissions stay in a single backend.',
-      'Designed the payment journey for failure from day one: idempotent requests, conflict and step-up handling, a polling window with a “still processing” outcome, and a fallback for every error. Built a local backend and bank mock so each outcome can be tested without a shared environment.',
-      "Reviewed partner teams' schema and contract changes against the web design, turned the gaps into a concrete list of asks, and unblocked cross-team issues such as redirect allowlisting and frame-embedding rules.",
-      'Led bulk import and export for the admin platform from design to release: data contracts, validation on the client and the server, clear error handling, and safeguards against lost edits and accidental destructive changes.',
-      'Designed the approvals workflow with server-driven paging and filtering, plus the Node.js REST APIs and role rules behind it, so it stays fast as volume grows and access is enforced in one place. Led the move from mock data to live services, agreeing contracts with each dependent team.',
-      'Made code quality a release gate in CI, set the Jest and Cypress test strategy, fixed critical production issues at the root rather than patching symptoms, and mentored engineers through reviews on TypeScript, testing, and design.',
+      'Led the frontend design for a new customer payment experience used across more than one app, from the first design documents through the build.',
+      'Designed it as a self-contained, embeddable module, so other product teams can add it to their apps without taking on its logic.',
+      'Planned for failure from the start, so every error or slow step ends in a clear outcome for the customer, and built local test tooling so each case can be checked without a shared environment.',
+      'Wrote the high- and low-level designs for the next version of an internal operations platform, and led features from design to release, including bulk import and export and a multi-step approval workflow.',
+      "Reviewed partner teams' changes against the design, turned gaps into clear asks, and unblocked cross-team issues.",
+      'Made code quality a release gate, set the testing strategy, fixed critical production issues at the root, and mentored engineers through code reviews.',
     ],
   },
   {
@@ -539,6 +537,8 @@ export type GroupedExperience = {
   workType: string;
   period: string;
   periodShort: string;
+  /** Time spent at a past company, counted like LinkedIn ("4 yrs 3 mos"); '' while current. */
+  duration: string;
   current?: boolean;
   /** Only the fields a role row needs, so client components aren't sent the rest. */
   roles: GroupedRole[];
@@ -548,6 +548,32 @@ export type GroupedExperience = {
 function periodBounds(period: string) {
   const [start, end = start] = period.split(/\s+[–—-]\s+/);
   return { start, end };
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Mon YYYY" as a month count. */
+function monthIndex(date: string) {
+  const [month, year] = date.split(/\s+/);
+  return Number(year) * 12 + MONTHS.indexOf(month);
+}
+
+/**
+ * Length of a finished "Mon YYYY – Mon YYYY" range, both months included: "4 yrs 3 mos".
+ * Ongoing ranges ("– Present") return '': the pages are prerendered, so a count up to
+ * today would freeze at build time (and Cache Components rejects `new Date()` there).
+ */
+function duration(period: string) {
+  const { start, end } = periodBounds(period);
+  if (/present/i.test(end)) return '';
+  const months = monthIndex(end) - monthIndex(start) + 1;
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const parts = [
+    years ? `${years} ${years === 1 ? 'yr' : 'yrs'}` : '',
+    rest ? `${rest} ${rest === 1 ? 'mo' : 'mos'}` : '',
+  ];
+  return parts.filter(Boolean).join(' ');
 }
 
 export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
@@ -571,6 +597,7 @@ export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
         workType: first.workType,
         period: span,
         periodShort: span,
+        duration: duration(span),
         current: first.current,
         roles: groupJobs.map(toGroupedRole),
       });
@@ -582,6 +609,7 @@ export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
         workType: job.workType,
         period: job.period,
         periodShort: job.periodShort,
+        duration: duration(job.periodShort),
         current: job.current,
         roles: [toGroupedRole(job)],
       });

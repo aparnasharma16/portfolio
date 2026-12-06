@@ -28,8 +28,10 @@ export function BulletList({ items, visible }: { items: readonly string[]; visib
   return (
     <div>
       <Bullets items={items.slice(0, visible)} />
-      <details className="group/more">
-        <summary className="touch-target mt-2 -ml-2 inline-flex list-none items-center gap-1 rounded-lg px-2 py-1 text-small font-medium text-[var(--muted-fg)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden [&::-webkit-details-marker]:hidden">
+      {/* The toggle's text lines up with the bullet text, so its hover fill sits in the bullet
+          indent and isn't clipped by the panel. Once open, it moves below the revealed items. */}
+      <details className="group/more flex flex-col">
+        <summary className="touch-target order-last mt-2 ml-2 inline-flex list-none items-center gap-1 self-start rounded-lg px-2 py-1 text-small font-medium text-[var(--muted-fg)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden [&::-webkit-details-marker]:hidden">
           <span className="group-open/more:hidden">Show {rest.length} more</span>
           <span className="hidden group-open/more:inline">Show fewer</span>
           <ChevronRightIcon className="h-3.5 w-3.5 rotate-90 transition-transform duration-200 group-open/more:-rotate-90 motion-reduce:transition-none" />

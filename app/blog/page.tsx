@@ -1,4 +1,5 @@
 import { ButtonLink } from '@/components/ButtonLink';
+import { LinkedInIcon, XBrandIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { PageQuote } from '@/components/PageQuote';
 import { SectionIntro } from '@/components/SectionIntro';
@@ -49,14 +50,17 @@ export default function BlogPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <p className="text-small text-[var(--muted-fg)]">Get notified when they land:</p>
-            <ButtonLink href={profile.links.linkedin} variant="outline" external>
-              LinkedIn
-            </ButtonLink>
-            <ButtonLink href={profile.links.twitter} variant="outline" external>
-              X
-            </ButtonLink>
+            <div className="flex gap-3">
+              <ButtonLink href={profile.links.linkedin} variant="outline" external>
+                <LinkedInIcon className="h-4 w-4" />
+                LinkedIn
+              </ButtonLink>
+              <ButtonLink href={profile.links.twitter} variant="outline" external>
+                <XBrandIcon className="h-3.5 w-3.5" />X
+              </ButtonLink>
+            </div>
           </div>
         </section>
       )}

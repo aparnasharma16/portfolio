@@ -51,7 +51,7 @@ export default function ResumePage() {
           </span>
           <span className="min-w-0">
             <span className="block truncate text-body font-medium text-[var(--foreground)]">
-              {fileName}
+              {profile.name}&rsquo;s resume
             </span>
             <span className="block text-small text-[var(--muted-fg)]">Tap to open the PDF</span>
           </span>
@@ -62,8 +62,9 @@ export default function ResumePage() {
             <FileIcon className="h-3.5 w-3.5" />
             {fileName}
           </figcaption>
-          {/* The placeholder sits behind the frame; the PDF viewer covers it once it paints. */}
-          <div className="relative h-[80vh] bg-[var(--secondary)]">
+          {/* The placeholder sits behind the frame; the PDF viewer covers it once it paints.
+              Sized like a page (plus the viewer's toolbar), so the whole resume shows at once. */}
+          <div className="relative aspect-[1/1.42] bg-[var(--secondary)]">
             <div
               className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center"
               aria-hidden
@@ -76,7 +77,9 @@ export default function ResumePage() {
             </div>
             <iframe
               title={`${profile.name} resume`}
-              src={pdf}
+              // Fit the page to the frame's width and hide the thumbnail sidebar (Chrome, Edge,
+              // Firefox); other viewers ignore the fragment.
+              src={`${pdf}#view=FitH&navpanes=0&pagemode=none`}
               className="relative block h-full w-full"
             />
           </div>

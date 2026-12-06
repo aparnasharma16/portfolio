@@ -393,6 +393,12 @@ html {
 /* Page change: the old page fades out quickly and the new one fades in, rising 4px. Only
    the content area animates (SiteShell names it `.page`); the group's size morph is off, so
    pages of different heights don't stretch mid-fade. Reduced motion: an instant swap. */
+/* The transition overlay covers the whole viewport while it runs; let taps fall through to
+   the live page so a quick second tap on the dock isn't swallowed mid-fade. */
+::view-transition {
+  pointer-events: none;
+}
+
 ::view-transition-group(.page) {
   animation: none;
 }

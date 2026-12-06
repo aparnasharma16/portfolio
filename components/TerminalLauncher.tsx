@@ -1,5 +1,7 @@
 'use client';
 
+import { IconTooltip } from '@/components/IconTooltip';
+import { TerminalIcon } from '@/components/icons';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 const OPEN_EVENT = 'portfolio:open-terminal';
@@ -7,7 +9,7 @@ const OPEN_EVENT = 'portfolio:open-terminal';
 const loadTerminal = () => import('@/components/Terminal');
 const Terminal = lazy(loadTerminal);
 
-/** Opens the terminal from anywhere (the search palette's "Open terminal" command). */
+/** Opens the terminal from anywhere (the header button, the search palette's command). */
 export function openTerminal() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
@@ -52,5 +54,28 @@ export function TerminalLauncher() {
     <Suspense>
       <Terminal open={open} onClose={() => setOpen(false)} />
     </Suspense>
+  );
+}
+
+/** The terminal half of the header's tools pill (`SiteHeader`); search is the other half. */
+export function TerminalButton() {
+  return (
+    <button
+      type="button"
+      onClick={openTerminal}
+      onPointerEnter={loadTerminal}
+      onFocus={loadTerminal}
+      aria-label="Open terminal"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="`"
+      className="group touch-target flex h-full items-center rounded-l-full pr-2 pl-2.5 text-[var(--muted-fg)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+    >
+      <TerminalIcon className="h-3.5 w-3.5" />
+      <IconTooltip
+        side="bottom"
+        label="Open terminal"
+        hint={<kbd className="rounded border border-current px-1 font-sans leading-none">`</kbd>}
+      />
+    </button>
   );
 }

@@ -70,7 +70,7 @@ publishing.
   - Page chrome (header, footer, dock, toast): `SiteShell`. Theme state: `lib/theme.ts` (`useIsDark`,
     `toggleTheme`); style per theme with the `dark:` variant, never a JS-applied class.
   - Dialogs: copy `SearchPalette` (native `<dialog>`, `addLightDismissFallback` from
-    `lib/dialog.ts`). The terminal (`Terminal`) opens via `openTerminal()` or the `` ` `` key
+    `lib/dialog.ts`). The terminal (`Terminal`) opens from the header `TerminalButton`, `openTerminal()`, or the `` ` `` key
     and builds every command from `lib/portfolio-data.ts`; add new content there, not in it.
   - Confirmations: `showToast()` from `components/Toast.tsx` (one shared region; never render a second one).
   - Hover labels on icon-only controls: `IconTooltip` (optional `hint`, `side`, `align`); never the

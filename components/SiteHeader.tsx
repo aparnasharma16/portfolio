@@ -3,6 +3,7 @@
 import { IntentLink } from '@/components/IntentLink';
 import { isActivePath } from '@/components/navIcons';
 import { SearchCommand } from '@/components/SearchCommand';
+import { TerminalButton } from '@/components/TerminalLauncher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import type { NavLink } from '@/lib/portfolio-data';
 import { usePathname } from 'next/navigation';
@@ -31,7 +32,7 @@ function useScrolledFallback() {
 
 /**
  * Top bar. Desktop shows the primary nav inline; on mobile the nav lives in the
- * bottom `MobileDock`, so the bar only carries the name, search, and theme.
+ * bottom `MobileDock`, so the bar only carries the name, search, terminal, and theme.
  */
 export function SiteHeader({ name, nav }: { name: string; nav: readonly NavLink[] }) {
   const pathname = usePathname();
@@ -85,7 +86,12 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly NavLink[
         </nav>
 
         <div className="ml-auto flex items-center gap-2 pointer-coarse:gap-3">
-          <SearchCommand />
+          {/* One pill for the two tools: terminal, then search. */}
+          <div className="flex h-8 items-center rounded-full border border-[var(--border)] bg-[var(--chip-bg)] elevation-button">
+            <TerminalButton />
+            <span className="h-4 w-px bg-[var(--border)]" aria-hidden />
+            <SearchCommand />
+          </div>
           <ThemeToggle />
         </div>
       </div>

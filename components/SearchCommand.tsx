@@ -45,7 +45,7 @@ export function SearchCommand() {
         onClick={openPalette}
         onPointerEnter={loadPalette}
         onFocus={loadPalette}
-        className="group touch-target flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--chip-bg)] px-2 text-[var(--muted-fg)] elevation-button transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)] sm:pr-1.5 sm:pl-2.5"
+        className="group touch-target flex h-full items-center gap-1.5 rounded-r-full pr-2.5 pl-2 text-[var(--muted-fg)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] sm:pr-1"
         aria-label="Search the site"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"

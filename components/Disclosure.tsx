@@ -47,10 +47,13 @@ export function Disclosure({
   const trigger = (
     <DisclosureTrigger
       itemKey={itemKey}
-      className={`flex items-center gap-3 text-left transition-colors ${variants[variant].button}`}
+      className={`flex items-start gap-3 text-left transition-colors ${variants[variant].button}`}
     >
       <span className="min-w-0 flex-1">{summary}</span>
-      <ChevronIndicator />
+      {/* One title line tall, so the chevron stays on the title however long the row grows. */}
+      <span className="flex h-6 items-center">
+        <ChevronIndicator />
+      </span>
     </DisclosureTrigger>
   );
   return (
@@ -70,6 +73,6 @@ export function Disclosure({
  */
 export function ChevronIndicator() {
   return (
-    <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--subtle)] transition-transform duration-200 group-aria-expanded/disclosure:rotate-90 motion-reduce:transition-none" />
+    <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--subtle)] transition-[rotate,translate,color] duration-200 group-hover/disclosure:text-[var(--foreground)] group-aria-expanded/disclosure:rotate-90 motion-reduce:transition-none" />
   );
 }

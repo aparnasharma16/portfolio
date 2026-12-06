@@ -1,4 +1,5 @@
 import { cacheLife } from 'next/cache';
+import { ArrowUpIcon } from '@/components/icons';
 import { IntentLink } from '@/components/IntentLink';
 import { SocialLinks } from '@/components/SocialLinks';
 import { currentRole, profile, siteNav } from '@/lib/portfolio-data';
@@ -46,8 +47,12 @@ export function SiteFooter() {
           <p>
             © <CopyrightYear /> {profile.name}
           </p>
-          <a href="#main" className="touch-target transition-colors hover:text-[var(--foreground)]">
+          <a
+            href="#main"
+            className="group touch-target inline-flex items-center gap-1.5 transition-colors hover:text-[var(--foreground)]"
+          >
             Back to top
+            <ArrowUpIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
           </a>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { CopyEmailButton, EmailPill } from '@/components/EmailPill';
 import { HomeExperiencePreview } from '@/components/HomeExperiencePreview';
+import { IconTooltip } from '@/components/IconTooltip';
 import { FileIcon, LinkedInIcon, MailIcon } from '@/components/icons';
 import { PageQuote } from '@/components/PageQuote';
 import { SocialLinks } from '@/components/SocialLinks';
@@ -78,13 +79,11 @@ function Hero() {
               <img {...avatar} alt="" />
             </picture>
           </div>
-          <span
-            className="absolute -right-0.5 -bottom-0.5 flex rounded-full cutout-ring"
-            title={profile.availabilityNote}
-          >
+          <span className="group absolute -right-0.5 -bottom-0.5 flex rounded-full cutout-ring">
             <StatusDot className="h-3 w-3" />
-            {/* `title` is mouse-only; this gives the status to screen readers too. */}
+            {/* The tooltip is pointer-only and decorative; this gives screen readers the status. */}
             <span className="sr-only">{profile.availabilityNote}</span>
+            <IconTooltip label={profile.availabilityLabel} />
           </span>
         </div>
         <div className="min-w-0">
@@ -138,12 +137,12 @@ function ContactCard() {
       </h2>
       <p className="mt-2 max-w-lg text-body text-[var(--muted-fg)]">{profile.availabilityNote}</p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <EmailPill className="w-full bg-[var(--background)] sm:w-auto" />
+        <EmailPill className="w-full sm:w-auto" />
         <ButtonLink
           href={profile.links.linkedin}
           variant="outline"
           external
-          className="w-full bg-[var(--background)] sm:w-auto"
+          className="w-full sm:w-auto"
         >
           <LinkedInIcon className="h-4 w-4" />
           LinkedIn

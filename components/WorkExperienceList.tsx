@@ -29,10 +29,9 @@ export function WorkExperienceList({
     // Keys are the anchors, so a `/work#<role>` link opens that role.
     <DisclosureGroup keys={allKeys} initiallyOpen={allKeys.slice(0, 1)} openFromHash>
       <div>
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-[var(--border)] pb-4">
           {summary}
-          {/* Pull the button's padding out so its text lines up with the right edge. */}
-          <div className="-mr-2 ml-auto">
+          <div className="ml-auto">
             <ExpandAllButton />
           </div>
         </div>
@@ -47,8 +46,17 @@ export function WorkExperienceList({
                     <h2 className="text-subheading text-[var(--foreground)]">{group.company}</h2>
                     {group.current ? <StatusBadge>Current</StatusBadge> : null}
                   </div>
-                  <p className="text-small text-[var(--muted-fg)]">
-                    {group.location}, {group.workType.toLowerCase()}
+                  <p className="flex flex-wrap justify-between gap-x-4 text-small text-[var(--muted-fg)]">
+                    <span>
+                      {group.location}, {group.workType.toLowerCase()}
+                    </span>
+                    {/* Total time here; each role below carries its own dates. The padding lines it
+                        up with those dates, which stop short of the row's chevron. */}
+                    <span className="tabular-nums sm:pr-7">
+                      {[group.duration, group.roles.length > 1 ? `${group.roles.length} roles` : '']
+                        .filter(Boolean)
+                        .join(', ')}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -76,7 +84,7 @@ export function WorkExperienceList({
                             </span>
                           }
                         >
-                          <BulletList items={role.highlights} />
+                          <BulletList items={role.highlights} visible={4} />
                           <TechChipList items={role.tech} size="sm" className="mt-4" />
                         </Disclosure>
                       </div>
@@ -104,7 +112,7 @@ function RailNode({ continues }: { continues: boolean }) {
       {continues ? (
         <span className="absolute top-[1.1rem] bottom-0 w-px bg-[var(--border-strong)]" />
       ) : null}
-      <span className="relative mt-[0.95rem] h-2.5 w-2.5 rounded-full border-2 border-[var(--border-strong)] bg-[var(--background)] transition-colors group-has-[[aria-expanded=true]]/role:border-[var(--foreground)] group-has-[[aria-expanded=true]]/role:bg-[var(--foreground)]" />
+      <span className="relative mt-[0.95rem] h-2.5 w-2.5 rounded-full border-2 border-[var(--border-strong)] bg-[var(--background)] transition-colors group-hover/role:border-[var(--muted-fg)] group-has-[[aria-expanded=true]]/role:border-[var(--foreground)] group-has-[[aria-expanded=true]]/role:bg-[var(--foreground)]" />
     </span>
   );
 }

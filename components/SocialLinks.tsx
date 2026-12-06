@@ -2,11 +2,35 @@ import { IconTooltip } from '@/components/IconTooltip';
 import { GithubIcon, InstagramIcon, LinkedInIcon, XBrandIcon } from '@/components/icons';
 import { profile } from '@/lib/portfolio-data';
 
+/** "@name" from a profile URL's last path segment, shown as the tooltip's hint. */
+function handle(url: string) {
+  return `@${new URL(url).pathname.split('/').filter(Boolean).pop()}`;
+}
+
 export const socialLinks = [
+  // LinkedIn URLs end in a generated slug, not a handle people know, so no hint.
   { key: 'linkedin', href: profile.links.linkedin, label: 'LinkedIn', Icon: LinkedInIcon },
-  { key: 'github', href: profile.links.github, label: 'GitHub', Icon: GithubIcon },
-  { key: 'twitter', href: profile.links.twitter, label: 'X / Twitter', Icon: XBrandIcon },
-  { key: 'instagram', href: profile.links.instagram, label: 'Instagram', Icon: InstagramIcon },
+  {
+    key: 'github',
+    href: profile.links.github,
+    label: 'GitHub',
+    hint: handle(profile.links.github),
+    Icon: GithubIcon,
+  },
+  {
+    key: 'twitter',
+    href: profile.links.twitter,
+    label: 'X / Twitter',
+    hint: handle(profile.links.twitter),
+    Icon: XBrandIcon,
+  },
+  {
+    key: 'instagram',
+    href: profile.links.instagram,
+    label: 'Instagram',
+    hint: handle(profile.links.instagram),
+    Icon: InstagramIcon,
+  },
 ] as const;
 
 type SocialLinksProps = {
@@ -20,7 +44,9 @@ export function SocialLinks({ className }: SocialLinksProps) {
       className={`flex flex-wrap items-center gap-1 print:hidden pointer-coarse:gap-4 ${className ?? ''}`}
       aria-label="Social links"
     >
-      {socialLinks.map(({ key, href, label, Icon }, index) => {
+      {socialLinks.map((link, index) => {
+        const { key, href, label, Icon } = link;
+        const hint = 'hint' in link ? link.hint : undefined;
         const external = href.startsWith('http');
         return (
           <li key={key}>
@@ -32,7 +58,7 @@ export function SocialLinks({ className }: SocialLinksProps) {
             >
               <Icon className="h-4 w-4" />
               {/* The first icon sits at the page's left edge; a centred label would clip. */}
-              <IconTooltip label={label} align={index === 0 ? 'start' : 'center'} />
+              <IconTooltip label={label} hint={hint} align={index === 0 ? 'start' : 'center'} />
             </a>
           </li>
         );

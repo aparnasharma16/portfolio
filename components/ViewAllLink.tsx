@@ -19,7 +19,7 @@ export function ViewAllLink({ href, subject, count, unit = subject, label }: Vie
     <IntentLink
       href={href}
       aria-label={label ?? (count ? `View all ${count} ${subject}` : `View all ${subject}`)}
-      className="group touch-target inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--border)] pr-2 pl-3 text-caption font-medium text-[var(--muted-fg)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--secondary)] hover:text-[var(--accent-ink)] print:hidden"
+      className="group touch-target inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--chip-bg)] pr-2 pl-3 text-caption font-medium text-[var(--muted-fg)] elevation-button transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
     >
       {label ? (
         <span>{label}</span>

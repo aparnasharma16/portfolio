@@ -14,7 +14,7 @@ export function JumpNav({ items }: JumpNavProps) {
           <li key={item.id}>
             <a
               href={`#${item.id}`}
-              className="touch-target inline-flex h-8 items-center rounded-full border border-[var(--border)] px-3 text-small font-medium text-[var(--muted-fg)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+              className="touch-target inline-flex h-8 items-center rounded-full border border-[var(--border)] bg-[var(--chip-bg)] px-3 text-small font-medium text-[var(--muted-fg)] elevation-button transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
             >
               {item.label}
             </a>

@@ -1,5 +1,6 @@
 'use client';
 
+import { CollapseAllIcon, ExpandAllIcon } from '@/components/icons';
 import { usePrefersReducedMotion } from '@/lib/reduced-motion';
 import {
   createContext,
@@ -193,8 +194,13 @@ export function ExpandAllButton() {
     <button
       type="button"
       onClick={toggleAll}
-      className="touch-target shrink-0 rounded-lg px-2 py-1 text-small font-medium whitespace-nowrap text-[var(--muted-fg)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
+      className="touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--chip-bg)] px-3 text-small font-medium whitespace-nowrap text-[var(--muted-fg)] elevation-button transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
     >
+      {allOpen ? (
+        <CollapseAllIcon className="h-3.5 w-3.5" />
+      ) : (
+        <ExpandAllIcon className="h-3.5 w-3.5" />
+      )}
       {allOpen ? 'Collapse all' : 'Expand all'}
     </button>
   );

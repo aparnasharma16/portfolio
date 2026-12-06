@@ -23,7 +23,9 @@ import { useEffect, useRef, useState } from 'react';
  * - She has weight: the heading she lands on dips under her. Swipe the cursor through her
  *   fast and she's knocked over, and may tumble off the end onto the heading below.
  * - Scroll away and she pops back into view on the nearest heading; change page and she
- *   pops onto the new page's title, in a different outfit.
+ *   pops onto the new page's title, in a different outfit, and tells you what's on it.
+ * - On phones her home is the bottom dock: she stands on it, walks over to the tab you
+ *   tap, and comes back to it when you scroll away from wherever you sent her.
  * - Left alone, she does her hobbies (from `hobbies` in portfolio-data): coffee, music,
  *   painting, reading cross-legged, flipping pancakes, taking photos, or driving a little
  *   car along the heading. Much later she dozes off.
@@ -35,13 +37,23 @@ import { useEffect, useRef, useState } from 'react';
 
 type Pt = { x: number; y: number };
 /** Where she can stand (`left`..`right` at `y`), and the area that counts as "below it". */
-type Perch = { el: Element; left: number; right: number; y: number; zoneL: number; zoneR: number };
+type Perch = {
+  el: Element;
+  left: number;
+  right: number;
+  y: number;
+  zoneL: number;
+  zoneR: number;
+  /** Fixed to the screen (the mobile dock): always in view, wherever the page scrolls. */
+  fixed: boolean;
+};
 type Hobby = keyof typeof miniMe.activities;
 type Move = keyof typeof miniMe.moves;
 type Activity = Hobby | Move | 'sleep' | 'wave' | 'twirl' | 'cheer' | 'startle' | null;
 type Mode = 'idle' | 'walk' | 'air' | 'drag' | 'pop' | 'hang';
 
-const PERCHES = 'main h1, main h2, main [data-perch], main a[class*="elevation-button"]';
+const PERCHES =
+  'main h1, main h2, main [data-perch], main a[class*="elevation-button"], [data-mini-dock]';
 const HOBBY_ACTIVITIES = hobbies
   .map((hobby) => hobby.icon)
   .filter((icon): icon is Hobby => icon in miniMe.activities);
@@ -123,6 +135,7 @@ function measure(el: Element): Perch | null {
     y: y + scrollY,
     zoneL: Math.min(box.left, rect.left) + scrollX,
     zoneR: Math.max(box.right, rect.right) + scrollX,
+    fixed: el.matches('[data-mini-dock]'),
   };
 }
 
@@ -267,6 +280,8 @@ export function MiniMe() {
       tipIndex: 0,
       pushIndex: 0,
       pageTalked: '',
+      // A line to say once she has arrived (after the pop).
+      pending: null as { text: string; at: number } | null,
       firstArrival: true,
       // Smoothed pose.
       p: {
@@ -337,9 +352,12 @@ export function MiniMe() {
     const visiblePerch = (prefer?: number) => {
       const band = viewBand();
       const want = prefer ?? scrollY + innerHeight * 0.35;
+      // On phones, home is the dock.
+      const dock = s.perches.find((p) => p.fixed);
+      if (dock && prefer === undefined) return dock;
       let best: Perch | null = null;
       for (const p of s.perches) {
-        if (p.y < band.top || p.y > band.bottom) continue;
+        if (p.fixed || p.y < band.top || p.y > band.bottom) continue;
         if (!best || Math.abs(p.y - want) < Math.abs(best.y - want)) best = p;
       }
       return best;
@@ -349,7 +367,7 @@ export function MiniMe() {
       const band = viewBand();
       let best: Perch | null = null;
       for (const p of s.perches) {
-        if (p.y < band.top || p.y > band.bottom) continue;
+        if (!p.fixed && (p.y < band.top || p.y > band.bottom)) continue;
         if (p.y > py + 12 || py - p.y > 260) continue;
         if (px < p.zoneL - 40 || px > p.zoneR + 40) continue;
         if (!best || p.y > best.y) best = p;
@@ -377,7 +395,12 @@ export function MiniMe() {
       const dx = tx - s.x;
       const dy = perch.y - s.y;
       if (Math.abs(dx) > 520 || Math.abs(dy) > 320) return startPop(perch, tx);
-      // A hop: pick a flight time, then solve the launch velocity to land on the spot.
+      hop(perch, tx);
+    };
+    /** A hop: pick a flight time, then solve the launch velocity to land on the spot. */
+    const hop = (perch: Perch, tx: number) => {
+      const dx = tx - s.x;
+      const dy = perch.y - s.y;
       const t = 0.42 + Math.hypot(dx, dy) / 1600;
       s.vx = dx / t;
       s.vy = (dy - 0.5 * GRAVITY * t * t) / t;
@@ -400,6 +423,34 @@ export function MiniMe() {
         s.knocked = false;
         say(miniMe.pushed[s.pushIndex % miniMe.pushed.length]);
         s.pushIndex += 1;
+      }
+    };
+    /** The page's line: its own, or its section's (`/work/...` uses `/work`). */
+    const pageLine = (path: string) => {
+      let best = '';
+      for (const key of Object.keys(miniMe.pages)) {
+        const match = key === '/' ? path === '/' : path === key || path.startsWith(key + '/');
+        if (match && key.length > best.length) best = key;
+      }
+      return best ? miniMe.pages[best] : null;
+    };
+    /** The middle of the dock's current tab, in page coordinates. */
+    const activeTab = () => {
+      const tab = document.querySelector('[data-mini-dock] a[aria-current="page"]');
+      if (!tab) return null;
+      const r = tab.getBoundingClientRect();
+      return r.left + r.width / 2 + scrollX;
+    };
+    /** Along the same perch: a walk for short trips, a hop for long ones. */
+    const moveAlong = (perch: Perch, x: number) => {
+      const tx = spot(perch, x);
+      s.activity = null;
+      s.spin = 0;
+      if (Math.abs(tx - s.x) > 90) {
+        hop(perch, tx);
+      } else {
+        s.walkTo = tx;
+        s.mode = Math.abs(tx - s.x) > 3 ? 'walk' : 'idle';
       }
     };
     // The header's bottom border, which she can hang from (it's sticky, so it scrolls with her).
@@ -447,12 +498,18 @@ export function MiniMe() {
       const hobbyChoices = HOBBY_ACTIVITIES.filter((a) => a !== 'drives' || roomy);
       // Mostly hobbies; now and then a dance or a stretch.
       const choices: Activity[] =
-        Math.random() < 0.3 || !hobbyChoices.length ? MOVES : hobbyChoices;
+        Math.random() < 0.4 || !hobbyChoices.length ? MOVES : hobbyChoices;
       const pick = choices[Math.floor(Math.random() * choices.length)];
       s.activity = pick;
       s.activityAt = now;
-      s.activityUntil =
-        now + (pick === 'stretch' ? 2600 : pick === 'dance' ? 5200 : 7000 + Math.random() * 5000);
+      const lasts: Partial<Record<NonNullable<Activity>, number>> = {
+        stretch: 2600,
+        dance: 5200,
+        yoga: 6000,
+        squats: 5000,
+        jacks: 4400,
+      };
+      s.activityUntil = now + (lasts[pick as NonNullable<Activity>] ?? 7000 + Math.random() * 5000);
       if (pick === 'drives' && perch) {
         s.driveFrom = s.x;
         const far = s.x - perch.left > perch.right - s.x ? perch.left + 16 : perch.right - 16;
@@ -487,8 +544,11 @@ export function MiniMe() {
       let flipH = 0;
       let flash = 0;
       let cameraUp = 0;
-      // Whole-body lift (cheer hops, startle jump, dance bounce).
+      // Whole-body lift (cheer hops, startle jump, dance bounce, jumping jacks).
       let lift = 0;
+      // Squat depth and jumping-jack spread, 0..1.
+      const squat = act === 'squats' ? (1 - Math.cos(since * Math.PI * 2 * 0.75)) / 2 : 0;
+      const jack = act === 'jacks' ? (1 - Math.cos(since * Math.PI * 3.2)) / 2 : 0;
       if (hanging) {
         // Hand over hand: each hand grips while the body passes under it, then reaches ahead.
         const moving = Math.abs(s.walkTo - s.x) > 4;
@@ -540,6 +600,24 @@ export function MiniMe() {
         hl = { x: mix(-8.2, -3.5, up), y: mix(-15, -36, up) };
         lift = -up * 1.5;
         lookY = -0.6 * up;
+      } else if (act === 'yoga') {
+        // Tree pose: palms together at her chest, a gentle wobble to balance.
+        hr = { x: 0.7, y: -23.5 };
+        hl = { x: -0.7, y: -23.5 };
+        tilt = Math.sin(t * 1.3) * 0.04;
+        lookY = -0.1;
+      } else if (act === 'squats') {
+        // Down and up, arms out front for balance.
+        hr = { x: 12, y: -25 + squat * 2 };
+        hl = { x: -12, y: -25 + squat * 2 };
+        lookY = 0.1;
+      } else if (act === 'jacks') {
+        // Arms and legs out with a little jump on every beat.
+        // Arms sweep out to the sides and up in an arc (0 rad points straight out).
+        const a = mix(1.25, -1.3, jack);
+        hr = { x: SHOULDER.x + Math.cos(a) * 10.6, y: SHOULDER.y + Math.sin(a) * 10.6 };
+        hl = { x: -hr.x, y: hr.y };
+        lift = -Math.abs(Math.sin(since * Math.PI * 3.2)) * 2.6;
       } else if (act === 'wave') {
         hr = { x: 13.5 + Math.sin(t * 13) * 2.2, y: -34 };
       } else if (act === 'coffee') {
@@ -619,6 +697,35 @@ export function MiniMe() {
           { x: -2.8 + b * 1.1, y: -4.8 + lift(b) * 0.5 },
           { x: -2.8 + b * 2.2, y: lift(b) },
         ];
+      } else if (act === 'yoga') {
+        // Standing on her right leg, left foot pressed to the inside of the right knee.
+        legR = [
+          { x: 0.9, y: -4.8 },
+          { x: 0.7, y: 0 },
+        ];
+        legL = [
+          { x: -6.2, y: -6.4 },
+          { x: 0.2, y: -4.6 },
+        ];
+      } else if (act === 'squats') {
+        // Knees bend out over planted feet while her hips drop (via `sit`).
+        legR = [
+          { x: 2.6 + squat * 2.6, y: -4.8 + squat * 0.6 },
+          { x: 3, y: 0 },
+        ];
+        legL = [
+          { x: -2.6 - squat * 2.6, y: -4.8 + squat * 0.6 },
+          { x: -3, y: 0 },
+        ];
+      } else if (act === 'jacks') {
+        legR = [
+          { x: mix(2.6, 4.6, jack), y: -4.8 },
+          { x: mix(2.8, 6.4, jack), y: 0 },
+        ];
+        legL = [
+          { x: mix(-2.6, -4.6, jack), y: -4.8 },
+          { x: mix(-2.8, -6.4, jack), y: 0 },
+        ];
       } else if (hanging) {
         // Dangling, kicking a little as she goes.
         const moving = Math.abs(s.walkTo - s.x) > 4;
@@ -652,7 +759,7 @@ export function MiniMe() {
         ];
       }
 
-      const fast = walking || held || hanging ? 30 : act === 'dance' ? 20 : 11;
+      const fast = walking || held || hanging ? 30 : act === 'dance' || act === 'jacks' ? 22 : 11;
       const ap = (from: Pt, to: Pt, r = fast) => {
         from.x = approach(from.x, to.x, r, dt);
         from.y = approach(from.y, to.y, r, dt);
@@ -663,7 +770,7 @@ export function MiniMe() {
       ap(p.kneeL, legL[0]);
       ap(p.footR, legR[1]);
       ap(p.footL, legL[1]);
-      p.sit = approach(p.sit, sitting ? 1 : 0, 8, dt);
+      p.sit = act === 'squats' ? squat * 0.55 : approach(p.sit, sitting ? 1 : 0, 8, dt);
       p.tilt = approach(p.tilt, tilt, 10, dt);
       p.bob = approach(p.bob, bob, 20, dt);
       p.lx = approach(p.lx, lookX, 10, dt);
@@ -678,9 +785,17 @@ export function MiniMe() {
       p.car = approach(p.car, driving ? 1 : 0, 9, dt);
       p.sleep = approach(p.sleep, act === 'sleep' ? 1 : 0, 3, dt);
       const happy =
-        act === 'wave' || act === 'cheer' || act === 'dance' || hanging || s.landT > 0 || driving;
+        act === 'wave' ||
+        act === 'cheer' ||
+        act === 'dance' ||
+        act === 'jacks' ||
+        act === 'yoga' ||
+        hanging ||
+        s.landT > 0 ||
+        driving;
       p.smile = approach(p.smile, happy ? 1 : 0, 8, dt);
       p.oh = approach(p.oh, held || s.knocked || act === 'startle' ? 1 : 0, 14, dt);
+      // Reaching overhead to hang: shoulders lift and arms stretch.
       p.hang = approach(p.hang, hanging ? 1 : 0, 14, dt);
 
       // Upper body sinks when she sits; everything above the hips moves with it.
@@ -878,6 +993,10 @@ export function MiniMe() {
       if (now > s.blinkAt + 140) s.blinkAt = now + 2200 + Math.random() * 3000;
       s.landT = Math.max(0, s.landT - dt);
       s.flip = s.mode === 'air' ? Math.max(0, s.flip - dt * 13) : 0;
+      if (s.pending && now >= s.pending.at) {
+        say(s.pending.text);
+        s.pending = null;
+      }
 
       // The theme changed: a startled jump and a line about the lights.
       const flipped = themeRef.current.flipped;
@@ -896,17 +1015,35 @@ export function MiniMe() {
       // A new page: pop onto its title (or the first heading in view), in a new outfit.
       if (arriveRef.current) {
         refreshPerches(now);
-        // Prefer a spot the page marked for her (`data-perch`), then the first heading.
+        // Phones: the dock, over the page's tab. Otherwise a spot the page marked for her
+        // (`data-perch`), then the first heading.
         const band = viewBand();
         const inView = (p: Perch) => p.y >= band.top && p.y <= band.bottom;
+        const dock = s.perches.find((p) => p.fixed);
         const marked = s.perches.find((p) => p.el.matches('[data-perch]') && inView(p));
         const first = s.perches[0];
-        const target = marked ?? (first && inView(first) ? first : visiblePerch());
-        if (target) {
+        const target = dock ?? marked ?? (first && inView(first) ? first : visiblePerch());
+        const path = pathRef.current;
+        const line = pageLine(path);
+        const standing = s.mode === 'idle' || s.mode === 'walk';
+        if (target && dock && s.perch?.el === dock.el && standing) {
+          // Already on the dock: no pop, just head over to the new page's tab and say so.
           arriveRef.current = false;
-          startPop(target, target.left + Math.min(40, (target.right - target.left) / 2));
+          const tab = activeTab();
+          if (tab !== null) moveAlong(dock, tab);
+          if (line) s.pending = { text: line, at: now + 150 };
+          s.pageTalked = path;
+          s.firstArrival = false;
+        } else if (target) {
+          arriveRef.current = false;
+          const tab = target.fixed ? activeTab() : null;
+          startPop(target, tab ?? target.left + Math.min(40, (target.right - target.left) / 2));
           s.dressOnPop = !s.firstArrival;
           s.nextActivityAt = now + 8000;
+          if (line && !s.firstArrival) {
+            s.pending = { text: line, at: now + 520 };
+            s.pageTalked = path;
+          }
           if (s.firstArrival) {
             let greeted = false;
             try {
@@ -915,7 +1052,8 @@ export function MiniMe() {
             } catch {
               // Storage blocked: greet every visit rather than never.
             }
-            if (!greeted) window.setTimeout(() => say(miniMe.greeting), 600);
+            s.pending = { text: greeted && line ? line : miniMe.greeting, at: now + 600 };
+            s.pageTalked = path;
           }
           s.firstArrival = false;
         }
@@ -1012,7 +1150,9 @@ export function MiniMe() {
           } else if (!hop && s.vy > 0) {
             // Dropped or knocked: land on whatever perch she falls onto.
             let under: Perch | null = null;
-            for (const p of s.perches) {
+            for (const perch of s.perches) {
+              // The dock is fixed: measure it now, since the page may have scrolled.
+              const p = perch.fixed ? (measure(perch.el) ?? perch) : perch;
               if (s.x < p.left - 6 || s.x > p.right + 6) continue;
               if (p.y < s.y - s.vy * dt - 1 || p.y > s.y) continue;
               under = p;
@@ -1069,7 +1209,12 @@ export function MiniMe() {
       }
 
       // Follow the reader: when she has scrolled out of view, pop onto a heading in view.
-      if ((s.mode === 'idle' || s.mode === 'walk') && now - s.scrollAt > 650 && s.perch) {
+      if (
+        (s.mode === 'idle' || s.mode === 'walk') &&
+        now - s.scrollAt > 650 &&
+        s.perch &&
+        !s.perch.fixed
+      ) {
         const band = viewBand();
         if (s.y < band.top || s.y > band.bottom) {
           const next = visiblePerch();

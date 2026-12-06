@@ -713,13 +713,14 @@ export const miniMe = {
     title: `Change Mini ${profile.name.split(' ')[0]}’s outfit`,
     description: 'She twirls into the next look',
   },
+  /** What she says when you arrive on each page. */
   pages: {
-    '/': 'Welcome! Have a look around.',
-    '/work': 'Here’s where I’ve worked.',
-    '/impact': 'A few things I’m proud of.',
-    '/hobbies': 'My favourite page, honestly.',
-    '/resume': 'The PDF is right here.',
-    '/blog': 'Notes and write-ups.',
+    '/': 'Home sweet home. Have a look around!',
+    '/work': 'Hey, this is my work experience!',
+    '/impact': 'Here’s the impact I’ve made.',
+    '/hobbies': 'My hobbies! My favourite page, honestly.',
+    '/resume': 'My resume. Grab a copy!',
+    '/blog': 'My notes and write-ups.',
   } as Record<string, string>,
   tips: [
     'Drag me onto any heading.',
@@ -737,6 +738,9 @@ export const miniMe = {
   moves: {
     dance: 'Nobody’s watching, right?',
     stretch: 'Big stretch.',
+    yoga: 'Tree pose. Very zen.',
+    squats: 'Leg day!',
+    jacks: 'Gotta keep moving!',
   },
   /** Reactions to what the visitor does on the site. */
   reactions: {

@@ -88,6 +88,46 @@
   --terminal-metric: oklch(0.83 0.13 80);
   --terminal-success: oklch(0.78 0.15 150);
   --terminal-error: oklch(0.72 0.16 25);
+
+  /* The mini avatar (components/MiniMe.tsx) is an illustration, the one other place with a
+     wider palette: skin, hair, the white tee with its orange flower, the denim skirt, and
+     her props. Same in both themes (she's a drawing, not UI chrome). */
+  --mini-skin: oklch(0.88 0.045 65);
+  --mini-hair: oklch(0.2 0.012 40);
+  --mini-tee: oklch(0.985 0.006 90);
+  --mini-denim: oklch(0.7 0.055 245);
+  --mini-line: oklch(0.24 0.01 40);
+  --mini-shades: oklch(0.17 0 0);
+  --mini-flower: oklch(0.75 0.16 60);
+  --mini-blush: oklch(0.83 0.08 18);
+  --mini-mug: oklch(0.62 0.12 35);
+  --mini-book: oklch(0.55 0.1 160);
+  --mini-paint: oklch(0.66 0.17 300);
+  --mini-headphones: oklch(0.42 0.02 260);
+  /* Her wardrobe (components/miniMeWardrobe.ts), from real outfits. */
+  --mini-gold: oklch(0.6 0.1 75);
+  --mini-rust: oklch(0.56 0.15 32);
+  --mini-rust-dark: oklch(0.48 0.14 30);
+  --mini-print: oklch(0.97 0.012 85);
+  --mini-print-pink: oklch(0.68 0.18 0);
+  --mini-print-orange: oklch(0.76 0.15 62);
+  --mini-print-green: oklch(0.6 0.14 142);
+  --mini-pink: oklch(0.8 0.07 12);
+  --mini-pink-deep: oklch(0.68 0.11 10);
+  --mini-black-dress: oklch(0.23 0.012 50);
+  --mini-paisley-blue: oklch(0.64 0.07 225);
+  --mini-yellow: oklch(0.94 0.1 102);
+  --mini-denim-light: oklch(0.83 0.04 240);
+  --mini-slide: oklch(0.76 0.11 220);
+  --mini-sneaker: oklch(0.97 0 0);
+  --mini-navy: oklch(0.29 0.06 268);
+  --mini-belt: oklch(0.8 0.06 80);
+  --mini-buckle: oklch(0.52 0.06 40);
+  /* Hobby props */
+  --mini-car: oklch(0.64 0.12 195);
+  --mini-pan: oklch(0.3 0 0);
+  --mini-pancake: oklch(0.8 0.11 75);
+  --mini-camera: oklch(0.36 0 0);
 }
 
 /* Pinned light: keep native UI (scrollbars, form controls) light on a dark OS too. */
@@ -403,6 +443,16 @@ html {
   animation: none;
 }
 
+/* Everything outside the page (header, dock) swaps at once instead of cross-fading, so the
+   nav's own motion (the sliding underline and dock pill) plays live, not as a fading snapshot. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
 ::view-transition-old(.page) {
   animation: page-fade-out 0.12s ease-in both;
 }
@@ -611,5 +661,43 @@ html {
   h2,
   h3 {
     break-after: avoid;
+  }
+}
+
+/* The mini avatar's speech bubble (components/MiniMe.tsx): pops in above her head, with a
+   tail pointing at her (`--tail` is set from script). */
+.mini-bubble {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mini-bubble-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--tail, 50%);
+    width: 7px;
+    height: 7px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  /* Hanging from the header, the bubble sits below her, so the tail points up. */
+  [data-below] > &::after {
+    top: auto;
+    bottom: 100%;
+    translate: -50% 50%;
+    rotate: 225deg;
+  }
+}
+
+@keyframes mini-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 3px;
   }
 }

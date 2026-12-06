@@ -95,7 +95,11 @@ function Hero() {
         </div>
       </div>
 
-      <p className="mt-8 max-w-[18ch] text-display text-balance text-[var(--foreground)] sm:max-w-none md:text-display-lg">
+      {/* `data-perch`: the mini avatar (MiniMe) can stand on it. */}
+      <p
+        data-perch
+        className="mt-8 max-w-[18ch] text-display text-balance text-[var(--foreground)] sm:max-w-none md:text-display-lg"
+      >
         {profile.headline}
       </p>
       <p className="mt-4 max-w-lg text-lead text-pretty text-[var(--muted-fg)]">

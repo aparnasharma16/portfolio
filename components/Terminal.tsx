@@ -2,6 +2,7 @@
 
 import { IconTooltip } from '@/components/IconTooltip';
 import { CheckIcon, CloseIcon, CopyIcon } from '@/components/icons';
+import { wardrobe } from '@/components/miniMeWardrobe';
 import { socialLinks } from '@/components/SocialLinks';
 import { showToast } from '@/components/Toast';
 import { addLightDismissFallback } from '@/lib/dialog';
@@ -15,6 +16,7 @@ import {
   siteNav,
   stack,
 } from '@/lib/portfolio-data';
+import { changeOutfit } from '@/lib/mini-me';
 import { toggleTheme } from '@/lib/theme';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -411,6 +413,32 @@ const commands: Record<string, CommandDef> = {
       return <Ok>Site theme switched.</Ok>;
     },
   },
+  outfit: {
+    summary: 'Change Mini-me’s outfit (outfit list, or outfit <name>)',
+    args: ['list', ...wardrobe.map((o) => o.name.toLowerCase())],
+    run: (args) => {
+      const query = args.join(' ').trim().toLowerCase();
+      if (query === 'list' || query === 'ls') {
+        return (
+          <Out>
+            {wardrobe.map((o) => (
+              <div key={o.name}>{o.name.toLowerCase()}</div>
+            ))}
+          </Out>
+        );
+      }
+      const index = query ? wardrobe.findIndex((o) => o.name.toLowerCase().includes(query)) : -1;
+      if (query && index < 0) {
+        return <Muted>No outfit called “{query}”. Try outfit list.</Muted>;
+      }
+      changeOutfit(query ? index : undefined);
+      return (
+        <Ok>
+          {query ? `Changing into ${wardrobe[index].name.toLowerCase()}.` : 'Changing outfit.'}
+        </Ok>
+      );
+    },
+  },
   clear: {
     summary: 'Clear the screen',
     run: (_, { clear }) => {
@@ -707,7 +735,7 @@ export default function Terminal({ open, onClose }: TerminalProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      showToast('Copy failed. Select the text instead');
+      showToast('Copy failed. Select the text instead', 'error');
     }
   }
 

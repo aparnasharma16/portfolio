@@ -775,6 +775,8 @@ export const miniMe = {
   hang: {
     grab: ['Got it!', 'Hanging around.', 'Wheee!'],
     tired: 'My arms are tired.',
+    /** Said while she's dragged close enough to the header to grab it. */
+    hint: 'Let go here, I’ll hang from the header!',
   },
   /** Moves she does when left alone, besides her hobbies. */
   moves: {

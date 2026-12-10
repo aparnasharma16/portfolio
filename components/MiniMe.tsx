@@ -89,6 +89,11 @@ const GRAVITY = 1400;
 const GRIP = 45;
 const REACH = 9;
 const HANG_TIRED = 20_000;
+/**
+ * Close enough to grab the header line when let go: hands a little below it, or up on or
+ * over it. The drag hint uses the same zone, so it never promises a grab that won't happen.
+ */
+const canReachLine = (hands: number, line: number) => hands > line - 140 && hands < line + 44;
 const HEIGHT = 50;
 const HEADER = 56;
 const SHOULDER = { x: 6.6, y: -24.8 };
@@ -169,7 +174,7 @@ function measure(el: Element, landmark = el.matches(LANDMARKS), cull = true): Pe
     y: y + scrollY,
     zoneL: Math.min(box.left, rect.left) + scrollX,
     zoneR: Math.max(box.right, rect.right) + scrollX,
-    fixed: el.matches('[data-mini-dock]'),
+    fixed: el.matches('[data-mini-dock], [data-mini-floor]'),
     landmark,
   };
 }
@@ -246,6 +251,7 @@ export function MiniMe() {
     const svg = svgRef.current;
     const hit = hitRef.current;
     if (!layer || !svg || !hit) return;
+    const floorEl = layer.querySelector('[data-mini-floor]');
     const $ = <T extends Element>(name: string) => svg.querySelector(`[data-mm="${name}"]`) as T;
     const $$ = <T extends Element>(name: string) =>
       Array.from(svg.querySelectorAll<T>(`[data-mm="${name}"]`));
@@ -317,6 +323,8 @@ export function MiniMe() {
       swing: 0,
       swingV: 0,
       hangPhase: 0,
+      /** When she last said she can hang from the header, while being dragged. */
+      hangHintAt: -Infinity,
       // A somersault when she's thrown hard (radians, counting down to 0).
       flip: 0,
       leftAt: -Infinity,
@@ -406,8 +414,10 @@ export function MiniMe() {
 
     const viewBand = () => {
       const bottomInset = innerWidth < 640 ? 96 : 12;
+      // The header's real bottom edge (it grows on some screens), so her head clears it.
+      const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom;
       return {
-        top: scrollY + HEADER + HEIGHT * s.k - 2,
+        top: scrollY + Math.max(HEADER, headerBottom ?? 0) + HEIGHT * s.k + 6,
         bottom: scrollY + innerHeight - bottomInset,
       };
     };
@@ -1099,6 +1109,17 @@ export function MiniMe() {
         c.setAttribute('r', f(2.4 * (1 - q) * s.k));
       });
 
+      // Hanging from the header, or dragged up to it, she goes in front of it.
+      layer.style.zIndex = held || hanging ? '60' : '';
+      // The header's bottom line only shows once the page scrolls. Show it while she's on or
+      // near it, so there's a visible bar to hang from.
+      document
+        .querySelector('.site-header')
+        ?.toggleAttribute(
+          'data-mini-bar',
+          hanging || (held && (lineY() ?? -Infinity) > s.y - (HEIGHT + 60) * s.k)
+        );
+
       // Hit box and speech bubble follow her.
       const size = s.k;
       hit.style.width = `${f(26 * size)}px`;
@@ -1110,8 +1131,10 @@ export function MiniMe() {
         const w = b.offsetWidth;
         const bx = clamp(s.x - w / 2, scrollX + 8, scrollX + innerWidth - w - 8);
         // Under the header there's no room above her, so the bubble goes below.
-        b.toggleAttribute('data-below', hanging);
-        b.style.transform = hanging
+        const line = held || hanging ? lineY() : null;
+        const below = hanging || (line !== null && s.y - (HEIGHT + 30) * size < line);
+        b.toggleAttribute('data-below', below);
+        b.style.transform = below
           ? `translate(${f(bx)}px, ${f(s.y + 10)}px)`
           : `translate(${f(bx)}px, ${f(s.y + (lower - HEIGHT) * size - 10)}px) translateY(-100%)`;
         b.style.setProperty('--tail', `${f(clamp(s.x - bx, 12, w - 12))}px`);
@@ -1290,7 +1313,7 @@ export function MiniMe() {
           let target = 0;
           if (Math.abs(togo) > 4) {
             s.d = Math.sign(togo);
-            const step = Math.min(Math.abs(togo) - 4, 62 * dt);
+            const step = Math.min(Math.abs(togo) - 4, Math.min(380, 40 + Math.abs(togo) * 3) * dt);
             s.x += s.d * step;
             s.hangPhase += (step / REACH) * Math.PI;
             // Her legs trail behind, with a little swing on every reach.
@@ -1330,6 +1353,9 @@ export function MiniMe() {
               // The first surface she falls onto: the highest one crossed this frame.
               if (!under || p.y < under.y) under = p;
             }
+            // Nothing below her on screen: the bottom of the screen is her floor, and she stays.
+            const floor = !under && floorEl ? measure(floorEl, false, false) : null;
+            if (floor && s.y >= floor.y) under = floor;
             if (under) {
               land(under, spot(under, s.x));
             } else if (s.y > scrollY + innerHeight + 40) {
@@ -1342,10 +1368,17 @@ export function MiniMe() {
           }
           break;
         }
-        case 'drag':
+        case 'drag': {
           s.x = s.pointer.cx + scrollX;
           s.y = s.pointer.cy + scrollY + 42 * s.k;
+          // Dragged close to the header line: tell them she can hang from it.
+          const line = lineY();
+          if (line !== null && now - s.hangHintAt > 6000 && canReachLine(s.y - GRIP * s.k, line)) {
+            s.hangHintAt = now;
+            say(miniMe.hang.hint);
+          }
           break;
+        }
         case 'idle': {
           if (s.activity === 'twirl') {
             const before = s.spin;
@@ -1602,7 +1635,7 @@ export function MiniMe() {
       if (g.moved) {
         // Let go near the header line: grab it. Otherwise she's thrown with the flick.
         const line = lineY();
-        if (line !== null && Math.abs(s.y - GRIP * s.k - line) < 22) {
+        if (line !== null && canReachLine(s.y - GRIP * s.k, line)) {
           s.vx = 0;
           s.vy = 0;
           startHang(line);
@@ -1840,6 +1873,7 @@ export function MiniMe() {
       hit.removeEventListener('pointermove', onGrabMove);
       hit.removeEventListener('pointerup', onRelease);
       hit.removeEventListener('pointercancel', onRelease);
+      document.querySelector('.site-header')?.removeAttribute('data-mini-bar');
     };
   }, [reduceMotion, hidden]);
 
@@ -2214,6 +2248,13 @@ export function MiniMe() {
           />
         ))}
       </svg>
+
+      {/* The bottom of the screen: where she lands when there's nothing else below her. */}
+      <div
+        data-mini-floor
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 bottom-2 h-3"
+      />
 
       {/* She's a control: drag, tap, hold, or focus her and use the keys in her label. */}
       <div

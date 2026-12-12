@@ -46,7 +46,7 @@ export function CompanyLogo({ src, name, size = 'md' }: CompanyLogoProps) {
 
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--secondary)] font-semibold tracking-tight text-[var(--foreground)] [&:has(img)]:bg-[var(--card)] ${variant.frame}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--card)] font-semibold tracking-tight text-[var(--muted-fg)] ${variant.frame}`}
       aria-hidden
     >
       {image ? <LogoImage {...image} /> : null}

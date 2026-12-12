@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: titleFor('Page not found') };
 /** Unknown URLs: say so plainly, then offer the way back. */
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-2xl px-5 pt-16 pb-24 md:pt-24">
+    <main className="mx-auto max-w-page px-5 pt-16 pb-24 md:pt-24">
       <p className="text-small font-medium text-[var(--muted-fg)] tabular-nums">404</p>
       <h1 className="mt-2 text-title text-[var(--foreground)]">This page doesn&rsquo;t exist.</h1>
       <p className="mt-2 max-w-md text-body text-[var(--muted-fg)]">

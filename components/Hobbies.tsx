@@ -26,7 +26,7 @@ export function Hobbies({ items }: { items: readonly Hobby[] }) {
   return (
     <section aria-labelledby="interests-title">
       <SectionIntro id="interests-title" title="Things I enjoy" />
-      <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+      <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-4">
         {items.map((hobby) => {
           const Icon = hobbyIcons[hobby.icon];
           return (

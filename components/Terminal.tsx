@@ -212,12 +212,6 @@ const commands: Record<string, CommandDef> = {
                 ?.items.slice(0, 4)
                 .join(', '),
             ],
-            [
-              <Heading key="h">Status</Heading>,
-              <span key="v" className="text-[var(--terminal-success)]">
-                ● {profile.availabilityLabel}
-              </span>,
-            ],
           ]}
         />
         <p>{profile.subhead}</p>

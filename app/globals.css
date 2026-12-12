@@ -46,8 +46,8 @@
   --foreground: oklch(0.16 0 0);
   --card: oklch(1 0 0);
   --secondary: oklch(0.97 0 0);
-  /* 0.54 keeps secondary text at WCAG AA (4.5:1+) on both --background and --secondary */
-  --muted-foreground: oklch(0.54 0 0);
+  /* 0.48 keeps secondary text comfortably past WCAG AA (about 6:1) on --background and --secondary */
+  --muted-foreground: oklch(0.48 0 0);
   --border: oklch(0.93 0 0);
 
   /* App-specific aliases (used across components) */
@@ -142,7 +142,7 @@
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
     --secondary: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
+    --muted-foreground: oklch(0.75 0 0);
     --border: oklch(1 0 0 / 10%);
     /* --muted-fg and --chip-bg follow from the tokens above. */
     --subtle: oklch(0.62 0 0);
@@ -175,13 +175,13 @@
   --text-display-lg--letter-spacing: -0.045em;
   --text-display-lg--font-weight: 600;
   /* Page h1 */
-  --text-title: 2rem;
-  --text-title--line-height: 1.2;
+  --text-title: 2.25rem;
+  --text-title--line-height: 1.15;
   --text-title--letter-spacing: -0.04em;
   --text-title--font-weight: 700;
   /* Section h2 */
-  --text-heading: 1.25rem;
-  --text-heading--line-height: 1.4;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.3;
   --text-heading--letter-spacing: -0.025em;
   --text-heading--font-weight: 600;
   /* Big comparable numbers (results) */
@@ -190,28 +190,31 @@
   --text-metric--letter-spacing: -0.04em;
   --text-metric--font-weight: 700;
   /* Item titles: companies, case studies, results, stack groups, awards, books */
-  --text-subheading: 1rem;
+  --text-subheading: 1.0625rem;
   --text-subheading--line-height: 1.5;
   --text-subheading--letter-spacing: -0.01em;
   --text-subheading--font-weight: 600;
   /* Intro under a page title or the hero headline */
-  --text-lead: 1.0625rem;
+  --text-lead: 1.125rem;
   --text-lead--line-height: 1.75rem;
   /* All running text: descriptions, bullets, paragraphs */
-  --text-body: 0.9375rem;
-  --text-body--line-height: 1.5rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem;
   /* Buttons, nav links, form text */
   --text-control: 0.875rem;
   --text-control--line-height: 1.25rem;
   /* Meta: dates, roles, locations, labels, captions */
-  --text-small: 0.8125rem;
-  --text-small--line-height: 1.25rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.375rem;
   /* Chips, tags, badges, tooltips, key hints */
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
   /* Mobile dock labels only */
   --text-micro: 0.6875rem;
   --text-micro--line-height: 1;
+
+  /* The one page column: header, main, and footer all line up on it. */
+  --container-page: 45rem;
 }
 
 @theme inline {
@@ -610,11 +613,6 @@ html {
   }
 }
 
-/* A 2px page-colored ring that cuts a badge out of what it overlaps (the avatar's status dot). */
-@utility cutout-ring {
-  box-shadow: 0 0 0 2px var(--background);
-}
-
 /* Print: always light, every collapsed row expanded, on-screen controls removed
    (they get `print:hidden` in their components). */
 @media print {
@@ -683,6 +681,21 @@ html {
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     background: var(--background);
+  }
+
+  /* Beside her head: the tail points back at her, from the bubble's near edge. */
+  [data-side] > &::after {
+    top: 50%;
+  }
+
+  [data-side='right'] > &::after {
+    left: 0;
+    rotate: 135deg;
+  }
+
+  [data-side='left'] > &::after {
+    left: 100%;
+    rotate: -45deg;
   }
 
   /* Hanging from the header, the bubble sits below her, so the tail points up. */

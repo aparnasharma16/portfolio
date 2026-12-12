@@ -1129,15 +1129,24 @@ export function MiniMe() {
       const b = bubbleRef.current;
       if (b) {
         const w = b.offsetWidth;
-        const bx = clamp(s.x - w / 2, scrollX + 8, scrollX + innerWidth - w - 8);
         // Under the header there's no room above her, so the bubble goes below.
         const line = held || hanging ? lineY() : null;
         const below = hanging || (line !== null && s.y - (HEIGHT + 30) * size < line);
         b.toggleAttribute('data-below', below);
-        b.style.transform = below
-          ? `translate(${f(bx)}px, ${f(s.y + 10)}px)`
-          : `translate(${f(bx)}px, ${f(s.y + (lower - HEIGHT) * size - 10)}px) translateY(-100%)`;
-        b.style.setProperty('--tail', `${f(clamp(s.x - bx, 12, w - 12))}px`);
+        if (below) {
+          b.removeAttribute('data-side');
+          const bx = clamp(s.x - w / 2, scrollX + 8, scrollX + innerWidth - w - 8);
+          b.style.transform = `translate(${f(bx)}px, ${f(s.y + 10)}px)`;
+          b.style.setProperty('--tail', `${f(clamp(s.x - bx, 12, w - 12))}px`);
+        } else {
+          // Beside her head, not above it: above is where the line of text before her
+          // perch sits. Her right if it fits on screen, else her left.
+          const gap = 13 * size + 8;
+          const right = s.x + gap + w <= scrollX + innerWidth - 8;
+          const bx = right ? s.x + gap : Math.max(scrollX + 8, s.x - gap - w);
+          b.setAttribute('data-side', right ? 'right' : 'left');
+          b.style.transform = `translate(${f(bx)}px, ${f(s.y + (lower - HEIGHT) * size)}px)`;
+        }
       }
     };
 
@@ -1185,32 +1194,28 @@ export function MiniMe() {
         }
       }
 
-      // A new page: pop onto its title (or the first heading in view), in a new outfit.
+      // A new page: pop in at the bottom-right corner of the screen, in a new outfit. Phones
+      // use the dock (over the page's tab) instead, since it fills the bottom of the screen.
+      // Either way she starts clear of the page's text, and hops onto it from there.
       if (arriveRef.current) {
         refreshPerches(now);
-        // Phones: the dock, over the page's tab. Otherwise a spot the page marked for her
-        // (`data-perch`), then the first heading.
-        const band = viewBand();
-        const inView = (p: Perch) => p.y >= band.top && p.y <= band.bottom;
         const dock = s.perches.find((p) => p.fixed);
-        const marked = s.perches.find((p) => p.el.matches('[data-perch]') && inView(p));
-        const first = s.perches[0];
-        const target = dock ?? marked ?? (first && inView(first) ? first : visiblePerch());
+        const floor = !dock && floorEl ? measure(floorEl, false, false) : null;
+        const target = dock ?? floor;
         const path = pathRef.current;
         const line = pageLine(path);
         const standing = s.mode === 'idle' || s.mode === 'walk';
-        if (target && dock && s.perch?.el === dock.el && standing) {
-          // Already on the dock: no pop, just head over to the new page's tab and say so.
+        const corner = (p: Perch) => p.right - 40;
+        if (target && s.perch?.el === target.el && standing) {
+          // Already there: no pop, just head over to the new page's spot and say so.
           arriveRef.current = false;
-          const tab = activeTab();
-          if (tab !== null) moveAlong(dock, tab);
+          moveAlong(target, dock ? (activeTab() ?? s.x) : corner(target));
           if (line) s.pending = { text: line, at: now + 150 };
           s.pageTalked = path;
           s.firstArrival = false;
         } else if (target) {
           arriveRef.current = false;
-          const tab = target.fixed ? activeTab() : null;
-          startPop(target, tab ?? target.left + Math.min(40, (target.right - target.left) / 2));
+          startPop(target, dock ? (activeTab() ?? corner(target)) : corner(target));
           s.dressOnPop = !s.firstArrival;
           s.nextActivityAt = now + 8000;
           if (line && !s.firstArrival) {

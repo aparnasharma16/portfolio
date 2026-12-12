@@ -11,7 +11,7 @@ const linkClass =
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--border)]">
-      <div className="mx-auto max-w-2xl px-5 pt-10 pb-8">
+      <div className="mx-auto max-w-page px-5 pt-10 pb-8">
         <div className="flex flex-col gap-10 sm:flex-row sm:justify-between">
           <div>
             <p className="text-subheading text-[var(--foreground)]">{profile.name}</p>

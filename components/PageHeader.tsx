@@ -12,7 +12,11 @@ export function PageHeader({ title, description, children }: PageHeaderProps) {
   return (
     <header>
       <h1 className="text-title text-[var(--foreground)]">{title}</h1>
-      <p className="mt-2 max-w-xl text-lead text-pretty text-[var(--muted-fg)]">{description}</p>
+      {/* `data-perch`: a line the mini avatar (MiniMe) can hop onto; the space above its right
+          end is clear of the (short) title. */}
+      <p data-perch className="mt-2 max-w-xl text-lead text-pretty text-[var(--muted-fg)]">
+        {description}
+      </p>
       {children ? <div className="mt-5">{children}</div> : null}
     </header>
   );

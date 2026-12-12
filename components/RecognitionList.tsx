@@ -21,10 +21,13 @@ export function Recognition({
     <section id="recognition" aria-labelledby="recognition-title">
       <SectionIntro id="recognition-title" title="Recognition" />
 
-      <h3 className="mt-6 text-small font-semibold text-[var(--foreground)]">
-        Certifications and awards
-      </h3>
-      <ul className="mt-3 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+      {/* A sub-label only earns its place when testimonials follow as a second group. */}
+      {testimonials.length > 0 ? (
+        <h3 className="mt-6 text-small font-semibold text-[var(--foreground)]">
+          Certifications and awards
+        </h3>
+      ) : null}
+      <ul className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
         {awards.map((award) => (
           <li
             key={`${award.title}-${award.date}`}

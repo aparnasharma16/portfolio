@@ -6,7 +6,7 @@ type StatusDotProps = {
 };
 
 /** Single source for the green "active / available" indicator used across the site. */
-export function StatusDot({ className }: StatusDotProps) {
+function StatusDot({ className }: StatusDotProps) {
   return (
     <span className={`relative inline-flex shrink-0 ${className}`} aria-hidden>
       <span className="relative inline-flex h-full w-full rounded-full bg-[var(--status)]" />

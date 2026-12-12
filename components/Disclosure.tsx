@@ -15,7 +15,7 @@ type DisclosureProps = {
   /** Always-visible row content (title, dates, one-line summary). */
   summary: ReactNode;
   children: ReactNode;
-  /** `row`: full-bleed row inside a bordered list. `plain`: borderless, for open layouts. */
+  /** `row`: a row in a hairline-divided list. `plain`: a tighter row, for nested lists. */
   variant?: keyof typeof variants;
   /** Wrap the trigger in an `<h3>` so each row shows up in the page's heading outline. */
   heading?: boolean;
@@ -23,8 +23,8 @@ type DisclosureProps = {
 
 const variants = {
   row: {
-    button: 'w-full px-4 py-3.5 hover:bg-[var(--secondary)]',
-    panel: 'px-4 pb-5',
+    button: '-mx-3 w-[calc(100%+1.5rem)] rounded-lg px-3 py-4 hover:bg-[var(--secondary)]',
+    panel: 'pb-6',
   },
   plain: {
     button: '-mx-3 w-[calc(100%+1.5rem)] rounded-lg px-3 py-2.5 hover:bg-[var(--secondary)]',

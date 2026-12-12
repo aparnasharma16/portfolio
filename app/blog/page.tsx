@@ -1,9 +1,8 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { LinkedInIcon, XBrandIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
-import { PageQuote } from '@/components/PageQuote';
 import { SectionIntro } from '@/components/SectionIntro';
-import { blogPosts, profile, sitePageQuotes, upcomingBlogTopics } from '@/lib/portfolio-data';
+import { blogPosts, profile, upcomingBlogTopics } from '@/lib/portfolio-data';
 import { pageMetadata, titleFor } from '@/lib/metadata';
 import type { Metadata } from 'next';
 
@@ -20,7 +19,7 @@ const rowList = 'divide-y divide-[var(--border)] border-y border-[var(--border)]
 
 export default function BlogPage() {
   return (
-    <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
+    <main className="mx-auto max-w-page px-5 pt-8 pb-16 md:pt-12">
       <PageHeader title="Blog" description={description} />
 
       {blogPosts.length > 0 ? (
@@ -64,8 +63,6 @@ export default function BlogPage() {
           </div>
         </section>
       )}
-
-      <PageQuote quote={sitePageQuotes.blog} />
     </main>
   );
 }

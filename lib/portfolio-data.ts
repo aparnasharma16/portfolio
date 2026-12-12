@@ -1,10 +1,10 @@
 const experienceYears = '8+';
-const headline = 'I build web products that feel fast and don’t break.';
-const subhead = `From storefronts and checkout to payment platforms and the internal tools teams run on. ${experienceYears} years in, still sweating the details.`;
+const headline = 'I design the system, write the code, and own it in production.';
+const subhead = `${experienceYears} years across the whole stack, from React and Next.js to Node.js, NestJS, and Kafka. I’ve led engineering teams on payments, commerce, and internal platforms.`;
 
 export const profile = {
   name: 'Aparna Sharma',
-  title: 'Senior Software Engineer',
+  title: 'Senior Software Engineer (Full Stack)',
   location: 'Bengaluru, India',
   /** Hero headline: the one bold line on the site. */
   headline,
@@ -15,12 +15,12 @@ export const profile = {
   metaDescription: `Senior Software Engineer at PayPal with ${experienceYears} years of leading web architecture, full-stack delivery, and engineering teams. Bengaluru.`,
   experienceYears,
   yearsExperience: `${experienceYears} years`,
-  /** Title of the home page hiring box. */
-  hireHeadline: 'Hiring a senior or lead engineer?',
-  /** Short form of `availabilityNote`, for the avatar's status dot tooltip. */
-  availabilityLabel: 'Open to new roles',
-  availabilityNote:
-    'Open to senior and lead full-stack roles where I own the architecture, set the quality bar, and grow the engineers around me.',
+  /** Title and line of the home page contact box. */
+  contactHeadline: 'Want to talk engineering?',
+  contactNote:
+    'Frontend architecture, testing, or leading a team: I’m always happy to compare notes. Email is the quickest way to reach me.',
+  /** The one personal line in the home hero; the book she's reading now follows it. */
+  awayFromWork: 'Away from the keyboard I paint, go on long drives, and I’m reading',
   resumeLastUpdated: 'May 2026',
   links: {
     email: 'mailto:aparnasharma157@gmail.com',
@@ -35,33 +35,18 @@ export const profile = {
   siteUrl: 'https://aparnasharma.dev',
 };
 
-export type SitePageQuoteKey = 'home' | 'work' | 'impact' | 'blog' | 'resume' | 'hobbies';
+/** The one closing quote on the site, at the end of the Hobbies page. */
+export const closingQuote = {
+  text: 'Yoga ends sorrow for one who is moderate in eating and recreation, balanced in work, and regulated in sleep and waking.',
+  attribution: 'Bhagavad Gita, 6.17',
+} as const;
 
-export const sitePageQuotes: Record<SitePageQuoteKey, { text: string; attribution: string }> = {
-  home: {
-    text: 'Be steadfast in yoga. Perform your duties without attachment to success or failure. Such equanimity is called yoga.',
-    attribution: 'Bhagavad Gita, 2.48',
-  },
-  work: {
-    text: 'You have a right to perform your prescribed duty, but you are not entitled to the fruits of your actions.',
-    attribution: 'Bhagavad Gita, 2.47',
-  },
-  impact: {
-    text: 'By devotion to one’s own natural duty, a person attains perfection.',
-    attribution: 'Bhagavad Gita, 18.45',
-  },
-  blog: {
-    text: 'In this world, there is nothing so purifying as true knowledge.',
-    attribution: 'Bhagavad Gita, 4.38',
-  },
-  hobbies: {
-    text: 'Yoga ends sorrow for one who is moderate in eating and recreation, balanced in work, and regulated in sleep and waking.',
-    attribution: 'Bhagavad Gita, 6.17',
-  },
-  resume: {
-    text: 'A person must elevate themselves by their own mind, and not degrade themselves. The mind is the friend of the conditioned soul, and their enemy as well.',
-    attribution: 'Bhagavad Gita, 6.5',
-  },
+/** The line under each inner page's title: specific to the page, not a restated title. */
+export const pageIntros = {
+  work: 'From PHP developer to technical lead at Dentsu, and now senior engineer at PayPal.',
+  impact:
+    'What changed because of the work: the results, the projects behind them, and how I lead.',
+  hobbies: 'Painting, long drives, and a growing bookshelf: what I do away from the keyboard.',
 } as const;
 
 export type ExpertiseArea = {
@@ -83,23 +68,12 @@ export const expertiseAreas: ExpertiseArea[] = [
       'Design Node.js services and APIs that hold up under load, with clear contracts, Redis caching, Kafka messaging, and a deliberate path from monolith to microservices.',
   },
   {
-    label: 'Delivery and quality',
-    description:
-      'Drive work from design doc to production: break it down, sequence the releases, and put testing and CI/CD in place so what ships stays reliable.',
-  },
-  {
-    label: 'Payments and commerce',
-    description:
-      'Lead the flows where trust and money meet, from storefronts and checkout to payment platforms and the internal tools behind them.',
-  },
-  {
     label: 'Technical leadership',
     description:
       'Lead teams of up to 8 engineers: set technical direction, raise the bar through reviews and standards, and grow people into owners.',
     details: [
       'Set architecture and delivery plans for the team, and led release readiness.',
       'Mentored engineers on React, testing, and maintainable patterns, helping juniors grow into confident feature owners.',
-      'Introduced review standards, documentation habits, and release processes the team kept using.',
       'Stayed hands-on in the code while setting direction, so technical decisions stayed grounded.',
     ],
   },
@@ -200,14 +174,15 @@ export const stack: StackGroup[] = [
     title: 'Frontend',
     summary: 'Interfaces that stay fast as data and teams grow.',
     items: [
+      'Next.js',
       'React',
       'TypeScript',
-      'Design systems',
-      'Next.js',
+      'JavaScript',
       'Redux',
       'RTK Query',
-      'Formik',
+      'Design systems',
       'Tailwind CSS',
+      'Formik',
       'HTML',
       'CSS',
     ],
@@ -216,7 +191,7 @@ export const stack: StackGroup[] = [
     id: 'backend',
     title: 'Backend',
     summary: 'The APIs and services behind the screens.',
-    items: ['Node.js', 'REST APIs', 'GraphQL', 'Kafka', 'Express', 'Swagger', 'PHP'],
+    items: ['Express', 'NestJS', 'Node.js', 'GraphQL', 'REST APIs', 'Kafka', 'Swagger', 'PHP'],
   },
   {
     id: 'testing',
@@ -254,7 +229,8 @@ export type CaseStudy = {
   ownership: string;
   outcome: string;
   tech: string[];
-  artifacts?: string[];
+  /** A long list (e.g. a component library), grouped and folded until asked for. */
+  artifacts?: { label: string; items: string[] }[];
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -288,109 +264,135 @@ export const caseStudies: CaseStudy[] = [
     tech: ['React', 'TypeScript', 'Node.js', 'REST', 'Jest', 'Cypress'],
   },
   {
-    title: 'Monolith to microservices migration leadership',
-    company: 'Dentsu',
+    title: 'Moving a monolith to microservices',
+    company: 'Dentsu (Merkle)',
     logo: '/logos/dentsu.jpg',
     period: '2024 – 2025',
     context:
-      'Led a team delivering MERN applications while the platform evolved toward more scalable and resilient architecture.',
+      'A team of 8 building MERN applications on a platform that had outgrown its single codebase.',
     problem:
-      'The existing system was slowing delivery and increasing operational risk, with testing and deployment quality needing improvement as the system grew.',
+      'One failing part could take the whole system down, every release felt risky, and bugs were reaching production faster than the team could close them.',
     ownership:
-      'Led a team of 8 engineers, guided migration decisions, introduced better testing standards, and helped shape documentation and release practices.',
+      'Led the team through the migration: guided which pieces to split out and when, moved services to talk over Kafka, set the Jest and Cypress standards, and tightened code review and release steps.',
     outcome:
-      'Reduced downtime by 30%, lowered production bugs by 45%, and strengthened engineering consistency through reviews, API standards, and CI/CD practices.',
+      'A failure in one service stays in that service, fewer bugs make it to production, and the review and release habits outlasted the migration.',
     tech: ['MongoDB', 'Express', 'React', 'Node.js', 'Kafka', 'Jest', 'Cypress', 'MySQL'],
   },
   {
-    title: 'Reusable commerce frontend systems',
-    company: 'Merkle / dentsu',
+    title: 'Shared building blocks for commerce storefronts',
+    company: 'Dentsu (Merkle)',
     logo: '/logos/dentsu.jpg',
     period: '2021 – 2024',
     context:
-      'Built storefront and platform capabilities for e-commerce teams serving multiple markets and product teams.',
+      'Several product teams building storefronts for different markets on the same commerce platforms.',
     problem:
-      'Teams needed faster feature delivery, stronger consistency across interfaces, and better confidence in complex user-facing flows.',
+      'Each team rebuilt the same pieces its own way. Features were slow to ship, the storefronts drifted apart, and broken shopping flows were often found by customers first.',
     ownership:
-      'Built reusable component patterns, customized commerce frontends, implemented Cypress coverage, and mentored junior engineers on scalable React practices.',
+      'Built component patterns the teams could share, customised the commerce frontends, added Cypress tests across the main shopping journeys, and mentored junior engineers on React.',
     outcome:
-      'Improved delivery speed by 40%, reached 95% regression coverage for critical journeys, and helped reduce page-load time by around 2 seconds.',
+      'New features start from parts that already work, regressions in the shopping journeys get caught before release, and the storefronts load noticeably faster.',
     tech: ['React', 'TypeScript', 'Redux', 'Shopify', 'GraphQL', 'Tailwind CSS', 'Cypress'],
   },
   {
-    title: 'Internal reusable component library',
-    company: 'Dentsu',
+    title: 'An internal component library teams install',
+    company: 'Dentsu (Merkle)',
     logo: '/logos/dentsu.jpg',
     period: '2024 – 2025',
     context:
-      'Frontend teams across Dentsu were building similar UI patterns independently, leading to inconsistent experiences and duplicated effort across projects.',
+      'Frontend teams across the company kept building the same UI from scratch, and each project came out a little different from the last.',
     problem:
-      'There was no shared component system, so teams were shipping inconsistent UIs, spending time rebuilding common patterns, and struggling to maintain design coherence across products.',
+      'There was nothing shared to start from, so every team rebuilt its own modals, tables, and form fields, each with its own bugs and its own look.',
     ownership:
-      'Led the build of a shared library of 50+ components (accordion, data table, dialog, drawer, combobox, and more) used across internal frontends, and wrote its documentation with three teammates.',
+      'Led the build of a library of 50+ React components, shipped as an internal package teams add like any other dependency, and wrote its Storybook docs with three teammates.',
     outcome:
-      'Reduced UI development time significantly by providing ready-to-use, well-documented components. Improved design consistency across teams and established a single source of truth for frontend patterns within the organization.',
+      'Teams install one package instead of rebuilding the basics, new screens start from tested parts, and products across teams look and behave the same way.',
     tech: ['React', 'TypeScript', 'Tailwind CSS', 'Storybook', 'Jest'],
     artifacts: [
-      'Accordion',
-      'Alert',
-      'Alert Dialog',
-      'Aspect Ratio',
-      'Avatar',
-      'Badge',
-      'Breadcrumb',
-      'Button',
-      'Button Group',
-      'Calendar',
-      'Card',
-      'Carousel',
-      'Chart',
-      'Checkbox',
-      'Collapsible',
-      'Combobox',
-      'Command',
-      'Context Menu',
-      'Data Table',
-      'Date Picker',
-      'Dialog',
-      'Direction',
-      'Drawer',
-      'Dropdown Menu',
-      'Empty',
-      'Field',
-      'Hover Card',
-      'Input',
-      'Input Group',
-      'Input OTP',
-      'Item',
-      'Kbd',
-      'Label',
-      'Menubar',
-      'Native Select',
-      'Navigation Menu',
-      'Pagination',
-      'Popover',
-      'Progress',
-      'Radio Group',
-      'Resizable',
-      'Scroll Area',
-      'Select',
-      'Separator',
-      'Sheet',
-      'Sidebar',
-      'Skeleton',
-      'Slider',
-      'Sonner',
-      'Spinner',
-      'Switch',
-      'Table',
-      'Tabs',
-      'Textarea',
-      'Toast',
-      'Toggle',
-      'Toggle Group',
-      'Tooltip',
-      'Typography',
+      {
+        label: 'Actions and menus',
+        items: [
+          'Button',
+          'Button group',
+          'Toggle button',
+          'Toggle button group',
+          'Dropdown menu',
+          'Context menu',
+          'Command menu',
+          'Menu bar',
+        ],
+      },
+      {
+        label: 'Forms',
+        items: [
+          'Form field',
+          'Label',
+          'Text input',
+          'Input with addons',
+          'Text area',
+          'Select',
+          'Combobox',
+          'Checkbox',
+          'Radio group',
+          'Toggle switch',
+          'Slider',
+          'Date picker',
+          'Calendar',
+          'One-time code input',
+        ],
+      },
+      {
+        label: 'Overlays',
+        items: [
+          'Modal',
+          'Confirm dialog',
+          'Drawer',
+          'Side panel',
+          'Popover',
+          'Tooltip',
+          'Hover preview',
+        ],
+      },
+      {
+        label: 'Navigation',
+        items: ['Navigation menu', 'Breadcrumbs', 'Tabs', 'Pagination', 'Sidebar'],
+      },
+      {
+        label: 'Data display',
+        items: [
+          'Table',
+          'Data table',
+          'Card',
+          'List item',
+          'Avatar',
+          'Badge',
+          'Chart',
+          'Carousel',
+          'Keyboard shortcut hint',
+        ],
+      },
+      {
+        label: 'Feedback',
+        items: [
+          'Alert banner',
+          'Toast',
+          'Progress bar',
+          'Spinner',
+          'Loading skeleton',
+          'Empty state',
+        ],
+      },
+      {
+        label: 'Layout',
+        items: [
+          'Accordion',
+          'Expandable section',
+          'Divider',
+          'Scroll container',
+          'Resizable panels',
+          'Responsive media',
+          'Text styles',
+        ],
+      },
     ],
   },
 ];
@@ -411,7 +413,7 @@ export type ExperienceEntry = {
 
 export const experience: ExperienceEntry[] = [
   {
-    role: 'Senior Software Engineer – Full Stack Developer',
+    role: 'Senior Software Engineer (Full Stack)',
     company: 'PayPal',
     logo: '/logos/paypal.svg',
     location: 'Bengaluru, India',
@@ -430,8 +432,8 @@ export const experience: ExperienceEntry[] = [
     ],
   },
   {
-    role: 'Technical Lead – Full Stack Developer',
-    company: 'Dentsu',
+    role: 'Technical Lead (Full Stack)',
+    company: 'Dentsu (Merkle)',
     logo: '/logos/dentsu.jpg',
     location: 'Bengaluru, India',
     workType: 'On-Site',
@@ -451,8 +453,8 @@ export const experience: ExperienceEntry[] = [
     ],
   },
   {
-    role: 'Senior Software Developer – Full Stack Developer',
-    company: 'Merkle, a dentsu company',
+    role: 'Senior Software Developer (Full Stack)',
+    company: 'Dentsu (Merkle)',
     logo: '/logos/dentsu.jpg',
     location: 'Bengaluru, India',
     workType: 'On-Site',
@@ -472,7 +474,7 @@ export const experience: ExperienceEntry[] = [
   },
   {
     role: 'Frontend Developer',
-    company: 'Merkle, a dentsu company',
+    company: 'Dentsu (Merkle)',
     logo: '/logos/dentsu.jpg',
     location: 'Bengaluru, India',
     workType: 'On-Site',
@@ -591,7 +593,7 @@ export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
       const last = groupJobs[groupJobs.length - 1];
       const span = `${periodBounds(last.periodShort).start} – ${periodBounds(first.periodShort).end}`;
       result.push({
-        company: [...new Set(groupJobs.map((j) => j.company))].join(' / '),
+        company: first.company,
         logo: first.logo,
         location: first.location,
         workType: first.workType,
@@ -635,7 +637,7 @@ export const accomplishments = [
   },
   {
     title: 'Q4 Make It Real Award',
-    org: 'Merkle / dentsu',
+    org: 'Dentsu (Merkle)',
     date: '2023',
     note: 'Recognized for delivery impact and contribution to product execution.',
   },
@@ -647,7 +649,7 @@ export const accomplishments = [
   },
   {
     title: 'Q3 Trail Blazer Award',
-    org: 'Merkle / dentsu',
+    org: 'Dentsu (Merkle)',
     date: '2022',
     note: 'Recognized for initiative, ownership, and engineering contribution.',
   },
@@ -821,7 +823,7 @@ export const testimonials: Testimonial[] = [
       'Aparna is who I’d give the messy project to. She breaks it down, keeps everyone in the loop, and ships it without drama. Her code reviews made the whole team sharper.',
     name: 'Engineering Manager',
     role: 'Managed Aparna',
-    company: 'Dentsu',
+    company: 'Dentsu (Merkle)',
     placeholder: true,
   },
   {
@@ -829,7 +831,7 @@ export const testimonials: Testimonial[] = [
       'When something broke in checkout, Aparna was usually the one who found the root cause, fixed it, and added the test so it stayed fixed. She takes real ownership of her work.',
     name: 'Senior Engineer',
     role: 'Worked on the same team',
-    company: 'Merkle',
+    company: 'Dentsu (Merkle)',
     placeholder: true,
   },
   {

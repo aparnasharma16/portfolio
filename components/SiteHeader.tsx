@@ -48,7 +48,7 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly NavLink[
         className="site-header-rule pointer-events-none absolute inset-x-0 -bottom-px h-px bg-[var(--border)] opacity-0 transition-opacity duration-200 group-data-[mini-bar]/header:opacity-100 group-data-[scrolled]/header:opacity-100"
         aria-hidden
       />
-      <div className="mx-auto flex h-14 max-w-2xl items-center gap-4 px-5">
+      <div className="mx-auto flex h-14 max-w-page items-center gap-4 px-5">
         {/* Mobile brand on every page, so the bar looks the same across routes. */}
         <IntentLink
           href="/"

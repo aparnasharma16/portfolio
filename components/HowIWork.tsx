@@ -13,7 +13,7 @@ export function HowIWork({ areas }: { areas: readonly ExpertiseArea[] }) {
       />
       <dl className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
         {areas.map((area) => (
-          <div key={area.label} className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:gap-6">
+          <div key={area.label} className="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
             <dt className="text-subheading text-[var(--foreground)]">{area.label}</dt>
             <dd>
               <p className="text-body text-[var(--muted-fg)]">{area.description}</p>

@@ -1,7 +1,6 @@
 import { PageHeader, StatRow } from '@/components/PageHeader';
-import { PageQuote } from '@/components/PageQuote';
 import { WorkExperienceList } from '@/components/WorkExperienceList';
-import { experience, groupExperience, profile, sitePageQuotes } from '@/lib/portfolio-data';
+import { experience, groupExperience, pageIntros, profile } from '@/lib/portfolio-data';
 import { pageMetadata, titleFor } from '@/lib/metadata';
 import type { Metadata } from 'next';
 
@@ -13,8 +12,8 @@ const companies = groupExperience(experience);
 
 export default function WorkPage() {
   return (
-    <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
-      <PageHeader title="Work" description="My work experience across companies and roles." />
+    <main className="mx-auto max-w-page px-5 pt-8 pb-16 md:pt-12">
+      <PageHeader title="Work" description={pageIntros.work} />
 
       <div className="mt-5">
         <WorkExperienceList
@@ -30,8 +29,6 @@ export default function WorkPage() {
           }
         />
       </div>
-
-      <PageQuote quote={sitePageQuotes.work} />
     </main>
   );
 }

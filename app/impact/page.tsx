@@ -3,7 +3,6 @@ import { ResultsGrid } from '@/components/FeaturedWins';
 import { HowIWork } from '@/components/HowIWork';
 import { JumpNav } from '@/components/JumpNav';
 import { PageHeader } from '@/components/PageHeader';
-import { PageQuote } from '@/components/PageQuote';
 import { Recognition } from '@/components/RecognitionList';
 import { StackBreakdown } from '@/components/Stack';
 import {
@@ -11,7 +10,7 @@ import {
   caseStudies,
   expertiseAreas,
   featuredWins,
-  sitePageQuotes,
+  pageIntros,
   stack,
   publishedTestimonials,
 } from '@/lib/portfolio-data';
@@ -33,8 +32,8 @@ const chapters = [
 
 export default function ImpactPage() {
   return (
-    <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 md:pt-12">
-      <PageHeader title="Impact" description="Results, case studies, and how I work." />
+    <main className="mx-auto max-w-page px-5 pt-8 pb-16 md:pt-12">
+      <PageHeader title="Impact" description={pageIntros.impact} />
 
       {/* Sticks under the site header while the page scrolls; the hairline shows once stuck. */}
       <div className="jump-nav-bar sticky top-14 z-40 -mx-5 mt-4 bg-[var(--background)] px-5 py-2 print:static">
@@ -52,8 +51,6 @@ export default function ImpactPage() {
         <StackBreakdown groups={stack} />
         <Recognition awards={accomplishments} testimonials={publishedTestimonials} />
       </div>
-
-      <PageQuote quote={sitePageQuotes.impact} />
     </main>
   );
 }

@@ -5,8 +5,9 @@ type PageQuoteProps = {
 /** Small closing line at the end of a page: the quote, then its source. */
 export function PageQuote({ quote }: PageQuoteProps) {
   return (
-    <figure className="mt-16 max-w-md print:hidden">
-      <blockquote className="text-small text-pretty text-[var(--muted-fg)] italic">
+    // Upright: the font ships no italic, and a slanted fake reads as a rendering glitch.
+    <figure className="mt-20 max-w-md border-l border-[var(--border-strong)] pl-4 print:hidden">
+      <blockquote className="text-small text-pretty text-[var(--muted-fg)]">
         &ldquo;{quote.text}&rdquo;
       </blockquote>
       <figcaption className="mt-1 text-caption text-[var(--muted-fg)]">

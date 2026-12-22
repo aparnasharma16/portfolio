@@ -21,7 +21,7 @@ export const profile = {
     'Frontend architecture, testing, or leading a team: I’m always happy to compare notes. Email is the quickest way to reach me.',
   /** The one personal line in the home hero; the book she's reading now follows it. */
   awayFromWork: 'Away from the keyboard I paint, go on long drives, and I’m reading',
-  resumeLastUpdated: 'May 2026',
+  resumeLastUpdated: 'December 2026',
   links: {
     email: 'mailto:aparnasharma157@gmail.com',
     emailDisplay: 'aparnasharma157@gmail.com',
@@ -32,7 +32,7 @@ export const profile = {
   },
   resumePdfPath: '/Aparna_Sharma_FullStack_Developer.pdf',
   avatarPath: '/aparna-sharma.jpeg',
-  siteUrl: 'https://aparnasharma.dev',
+  siteUrl: 'https://www.aparna-sharma.in',
 };
 
 /** The one closing quote on the site, at the end of the Hobbies page. */
@@ -235,30 +235,28 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
-    title: 'Designing an embeddable payment experience',
+    title: 'Designing a shared frontend module',
     company: 'PayPal',
     logo: '/logos/paypal.svg',
     period: '2025 – Present',
-    context: 'A new way for customers to pay, built once and embedded in more than one app.',
+    context: 'A shared piece of interface that more than one team can build on.',
     problem:
-      'Payments can be slow and can fail in many ways. The experience had to stay clear for customers and be easy for other teams to adopt.',
+      'It had to stay clear for people when something went wrong, and be easy for other teams to adopt.',
     ownership:
-      'Led the frontend design and wrote the design documents, including the failure and security cases. Defined how other apps embed the experience, and led the build with the team while working through open questions with partner teams.',
+      'Led the frontend design, wrote the design documents, and led the build with the team while working through open questions with partner teams.',
     outcome:
-      'Other apps can add the experience without owning its logic, every success and error case can be tested locally, and slow or failed steps end in a clear outcome instead of a dead end.',
+      'Other teams can use it without owning its logic, success and error cases are easy to test, and slow or failed steps end in a clear outcome instead of a dead end.',
     tech: ['React', 'TypeScript', 'GraphQL', 'Node.js', 'Jest'],
   },
   {
-    title: 'Rebuilding an internal operations platform',
+    title: 'Improving an internal operations dashboard',
     company: 'PayPal',
     logo: '/logos/paypal.svg',
     period: '2025 – Present',
-    context:
-      'Teams use an internal platform to configure and approve their work. Its interface was being rebuilt.',
-    problem:
-      'The new version had to connect to live services, support bulk import and export, and apply the right access rules, without slowing down as data grew.',
+    context: 'An internal dashboard that teams use in their day-to-day work.',
+    problem: 'It had to apply the right access rules and stay fast as data grew.',
     ownership:
-      'Wrote the high- and low-level designs, led bulk import and export from design to release, and designed the approval workflow. Set the frontend test strategy and made code quality a release gate.',
+      'Wrote the high- and low-level designs, led features from design to release, and designed a multi-step approval workflow. Set the frontend test strategy and made code quality a release gate.',
     outcome:
       'Approvals stay fast as volume grows, bad data is caught before it is saved, and access rules are enforced consistently.',
     tech: ['React', 'TypeScript', 'Node.js', 'REST', 'Jest', 'Cypress'],
@@ -423,10 +421,10 @@ export const experience: ExperienceEntry[] = [
     current: true,
     tech: ['React', 'TypeScript', 'Node', 'REST', 'GraphQL', 'Jest', 'Cypress'],
     highlights: [
-      'Led the frontend design for a new customer payment experience used across more than one app, from the first design documents through the build.',
-      'Designed it as a self-contained, embeddable module, so other product teams can add it to their apps without taking on its logic.',
-      'Planned for failure from the start, so every error or slow step ends in a clear outcome for the customer, and built local test tooling so each case can be checked without a shared environment.',
-      'Wrote the high- and low-level designs for the next version of an internal operations platform, and led features from design to release, including bulk import and export and a multi-step approval workflow.',
+      'Led the frontend design of a shared module used by more than one team, from the first design documents through the build.',
+      'Kept it self-contained, so other teams can adopt it without taking on its logic.',
+      'Planned for failure from the start, so every error or slow step ends in a clear outcome, and made each case easy to test.',
+      'Wrote the high- and low-level designs for an internal operations dashboard, and led features from design to release, including a multi-step approval workflow.',
       "Reviewed partner teams' changes against the design, turned gaps into clear asks, and unblocked cross-team issues.",
       'Made code quality a release gate, set the testing strategy, fixed critical production issues at the root, and mentored engineers through code reviews.',
     ],
@@ -728,7 +726,7 @@ export const miniMe = {
     title: `Hide Mini ${profile.name.split(' ')[0]}`,
     description: 'She’ll wave goodbye',
     bye: 'Bye for now!',
-    toast: `Mini ${profile.name.split(' ')[0]} is taking a break. Bring her back from ⌘K.`,
+    toast: `Mini ${profile.name.split(' ')[0]} is taking a break. Bring her back from search.`,
   },
   show: {
     title: `Bring back Mini ${profile.name.split(' ')[0]}`,

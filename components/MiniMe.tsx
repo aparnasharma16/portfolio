@@ -23,7 +23,7 @@ import { hobbies, miniMe } from '@/lib/portfolio-data';
 import { usePrefersReducedMotion } from '@/lib/reduced-motion';
 import { useIsDark } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /*
  * A small illustrated Aparna who lives on the page itself: she stands on real headings, cards,
@@ -215,6 +215,8 @@ export function MiniMe() {
   const hidden = useMiniMeHidden();
   // The × button calls into the loop to wave goodbye.
   const leaveRef = useRef<() => void>(() => setMiniMeHidden(true));
+  // Reduced motion has no loop, so a new bubble asks for the one redraw that places it.
+  const redrawRef = useRef<(() => void) | null>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
@@ -240,6 +242,10 @@ export function MiniMe() {
     arriveRef.current = true;
   }, [pathname]);
 
+  useLayoutEffect(() => {
+    if (bubble) redrawRef.current?.();
+  }, [bubble]);
+
   useEffect(() => {
     if (!bubble) return;
     const timer = window.setTimeout(() => setBubble(null), 3200);
@@ -250,7 +256,9 @@ export function MiniMe() {
     const layer = layerRef.current;
     const svg = svgRef.current;
     const hit = hitRef.current;
-    if (!layer || !svg || !hit) return;
+    // Her box follows her: it holds the hit area and the × beside it.
+    const box = hit?.parentElement;
+    if (!layer || !svg || !hit || !box) return;
     const floorEl = layer.querySelector('[data-mini-floor]');
     const $ = <T extends Element>(name: string) => svg.querySelector(`[data-mm="${name}"]`) as T;
     const $$ = <T extends Element>(name: string) =>
@@ -1122,10 +1130,10 @@ export function MiniMe() {
 
       // Hit box and speech bubble follow her.
       const size = s.k;
-      hit.style.width = `${f(26 * size)}px`;
-      hit.style.height = `${f(HEIGHT * size)}px`;
-      hit.style.transform = `translate(${f(s.x - 13 * size)}px, ${f(s.y + (lower * 0.8 - HEIGHT) * size)}px)`;
-      hit.style.display = scale < 0.3 ? 'none' : '';
+      box.style.width = `${f(26 * size)}px`;
+      box.style.height = `${f(HEIGHT * size)}px`;
+      box.style.transform = `translate(${f(s.x - 13 * size)}px, ${f(s.y + (lower * 0.8 - HEIGHT) * size)}px)`;
+      box.style.display = scale < 0.3 ? 'none' : '';
       const b = bubbleRef.current;
       if (b) {
         const w = b.offsetWidth;
@@ -1499,6 +1507,7 @@ export function MiniMe() {
         s.k = miniMeSizes[getMiniMeSize()].scale;
         draw(performance.now(), 1);
       };
+      redrawRef.current = () => draw(performance.now(), 1);
       hit.addEventListener('click', onTap);
       hit.addEventListener('keydown', onStillKey);
       leaveRef.current = () => {
@@ -1526,6 +1535,7 @@ export function MiniMe() {
       }, 200);
       place();
       return () => {
+        redrawRef.current = null;
         stopRequests();
         stopTricks();
         stopHide();
@@ -1590,7 +1600,6 @@ export function MiniMe() {
     };
     const onGrab = (e: PointerEvent) => {
       if (s.mode === 'pop' || s.mode === 'air' || s.leaving) return;
-      if ((e.target as Element).closest('[data-mini-close]')) return;
       e.stopPropagation();
       hit.setPointerCapture(e.pointerId);
       s.grab = {
@@ -1625,14 +1634,14 @@ export function MiniMe() {
         s.mode = 'drag';
         s.activity = null;
         s.spin = 0;
-        hit.dataset.dragging = '';
+        box.dataset.dragging = '';
       }
     };
     const onRelease = (e: PointerEvent) => {
       const g = s.grab;
       if (e.pointerId !== g.id) return;
       g.id = -1;
-      delete hit.dataset.dragging;
+      delete box.dataset.dragging;
       const now = performance.now();
       wake(now);
       // Held for a trick: letting go is not a tap.
@@ -1679,16 +1688,17 @@ export function MiniMe() {
       }
       // On touch screens the × shows for a few seconds after a tap.
       if (e.pointerType === 'touch') {
-        hit.dataset.touched = '';
+        box.dataset.touched = '';
         window.clearTimeout(touchedTimer);
-        touchedTimer = window.setTimeout(() => delete hit.dataset.touched, 3500);
+        touchedTimer = window.setTimeout(() => delete box.dataset.touched, 3500);
       }
       tap(now);
     };
     let touchedTimer = 0;
     const tap = (now: number) => {
       s.taps = [...s.taps.filter((at) => now - at < 600), now];
-      if (s.taps.length >= 3) {
+      // Only on her feet: mid-hop, a twirl would leave her standing on nothing.
+      if (s.taps.length >= 3 && (s.mode === 'idle' || s.mode === 'walk')) {
         s.taps = [];
         s.mode = 'idle';
         s.activity = 'twirl';
@@ -2263,21 +2273,21 @@ export function MiniMe() {
 
       {/* She's a control: drag, tap, hold, or focus her and use the keys in her label. */}
       <div
-        ref={hitRef}
-        role="button"
-        tabIndex={0}
-        aria-label={miniMe.keyboardLabel}
-        className="group/mini pointer-events-auto absolute top-0 left-0 h-[50px] w-[26px] cursor-pointer touch-none rounded-lg outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ink)]"
+        className="group/mini pointer-events-auto absolute top-0 left-0 h-[50px] w-[26px] touch-none select-none [-webkit-touch-callout:none]"
         onContextMenu={(e) => e.preventDefault()}
       >
+        <div
+          ref={hitRef}
+          role="button"
+          tabIndex={0}
+          aria-label={miniMe.keyboardLabel}
+          className="absolute inset-0 cursor-pointer rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ink)]"
+        />
+        {/* Beside the hit area, not in it: a button inside a button is lost to screen readers. */}
         <button
           type="button"
-          data-mini-close
           aria-label={miniMe.hide.title}
-          onClick={(e) => {
-            e.stopPropagation();
-            leaveRef.current();
-          }}
+          onClick={() => leaveRef.current()}
           className="group pointer-events-none absolute -top-2 -right-3 flex size-4 items-center justify-center rounded-full bg-[var(--foreground)] text-[var(--background)] opacity-0 transition-opacity group-focus-within/mini:pointer-events-auto group-focus-within/mini:opacity-100 group-hover/mini:pointer-events-auto group-hover/mini:opacity-100 group-data-[dragging]/mini:opacity-0! group-data-[touched]/mini:pointer-events-auto group-data-[touched]/mini:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-ink)] pointer-coarse:size-5"
         >
           <CloseIcon className="size-2.5" />

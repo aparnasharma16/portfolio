@@ -1,7 +1,7 @@
 # Aparna Sharma — portfolio
 
 Personal site for Aparna Sharma, Senior Software Engineer. Built with Next.js (App Router),
-React, TypeScript, Tailwind CSS v4, and Motion.
+React, TypeScript, and Tailwind CSS v4.
 
 ## Run it
 
@@ -44,6 +44,6 @@ code and design conventions.
 ## Notes
 
 - The blog page exists but is hidden from navigation and search until `blogPosts` has entries.
-  To launch it, add posts and a `/blog` entry to `siteNav`, then remove the `disallow` in
-  `app/robots.ts` and the `robots` metadata in `app/blog/page.tsx`.
+  To launch it, add posts and a `/blog` entry to `siteNav` (with its icon in
+  `components/navIcons.ts`), then remove the `robots` metadata in `app/blog/page.tsx`.
 - `profile.siteUrl` drives the sitemap and robots URLs; update it if the domain changes.

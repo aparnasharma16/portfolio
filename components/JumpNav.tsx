@@ -1,5 +1,6 @@
 'use client';
 
+import { usePrefersReducedMotion } from '@/lib/reduced-motion';
 import { useEffect, useRef, useState } from 'react';
 
 type JumpNavProps = {
@@ -14,6 +15,7 @@ type JumpNavProps = {
 export function JumpNav({ items }: JumpNavProps) {
   const [active, setActive] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const reduceMotion = usePrefersReducedMotion();
 
   // The current section is the last one whose top has passed the reading line just under
   // the sticky bars; above the first section, none is current.
@@ -52,9 +54,9 @@ export function JumpNav({ items }: JumpNavProps) {
       left < scroller.scrollLeft ||
       left + pill.offsetWidth > scroller.scrollLeft + scroller.clientWidth
     ) {
-      scroller.scrollTo({ left: left - 20, behavior: 'smooth' });
+      scroller.scrollTo({ left: left - 20, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
-  }, [active]);
+  }, [active, reduceMotion]);
 
   return (
     <nav

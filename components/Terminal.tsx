@@ -45,7 +45,6 @@ type Context = {
   close: () => void;
   navigate: (href: string) => void;
   history: readonly string[];
-  welcome: () => void;
 };
 
 type CommandDef = {
@@ -153,10 +152,17 @@ function Rows({
 
 /* ---------- Commands (all content comes from portfolio-data) ---------- */
 
-const pageTargets = Object.fromEntries(
+/** Look up typed text in a record, ignoring what every object inherits ("constructor"). */
+function own<T>(record: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+const pageTargets: Record<string, string> = Object.fromEntries(
   siteNav.map((page) => [page.label.toLowerCase(), page.href])
 );
-const socialTargets = Object.fromEntries(socialLinks.map((link) => [link.key, link.href]));
+const socialTargets: Record<string, string> = Object.fromEntries(
+  socialLinks.map((link) => [link.key, link.href])
+);
 const openTargets = [...Object.keys(pageTargets), ...Object.keys(socialTargets), 'email'];
 const role = currentRole ? `${profile.title} at ${currentRole.company}` : profile.title;
 const labelColumn = 'sm:grid-cols-[7.5rem_minmax(0,1fr)]';
@@ -345,17 +351,19 @@ const commands: Record<string, CommandDef> = {
     summary: 'Open a page or profile, e.g. open work',
     args: openTargets,
     run: ([target], { navigate }) => {
-      const key = target?.toLowerCase();
-      if (key && key in pageTargets) {
-        navigate(pageTargets[key]);
+      const key = target?.toLowerCase() ?? '';
+      const page = own(pageTargets, key);
+      if (page) {
+        navigate(page);
         return null;
       }
       if (key === 'email') {
         window.location.href = profile.links.email;
         return <Ok>Opening your mail app.</Ok>;
       }
-      if (key && key in socialTargets) {
-        window.open(socialTargets[key], '_blank', 'noopener,noreferrer');
+      const social = own(socialTargets, key);
+      if (social) {
+        window.open(social, '_blank', 'noopener,noreferrer');
         return <Ok>Opening {key} in a new tab.</Ok>;
       }
       return (
@@ -382,11 +390,9 @@ const commands: Record<string, CommandDef> = {
   cat: {
     summary: 'Same as running a section, e.g. cat about',
     args: [...suggestions, 'resume'],
-    run: ([section], { run }) => {
-      if (section && section !== 'cat' && resolve(section)) {
-        run(section);
-        return null;
-      }
+    run: ([section], context) => {
+      const command = section ? resolve(section.toLowerCase()) : undefined;
+      if (command && command !== commands.cat) return command.run([], context);
       return (
         <Muted>
           Usage: cat {'<'}section{'>'}. Try ls.
@@ -463,14 +469,15 @@ const commands: Record<string, CommandDef> = {
       }
       if (sub === 'size') {
         const steps: Record<string, number> = { bigger: 1, larger: 1, smaller: -1 };
+        const step = own(steps, value);
         const named = miniMeSizes.findIndex((size) => size.name === value);
         if (!value) {
           return <Out>{miniMeSizes[getMiniMeSize()].name}</Out>;
         }
-        if (named < 0 && !(value in steps)) {
+        if (named < 0 && step === undefined) {
           return <Muted>Sizes: {miniMeSizes.map((size) => size.name).join(', ')}.</Muted>;
         }
-        const name = setMiniMeSize(named >= 0 ? named : getMiniMeSize() + steps[value]);
+        const name = setMiniMeSize(named >= 0 ? named : getMiniMeSize() + (step ?? 0));
         return (
           <Ok>
             {miniMe.name} is now {name}.
@@ -546,10 +553,7 @@ const commands: Record<string, CommandDef> = {
   banner: {
     summary: 'Show the welcome again',
     hidden: true,
-    run: (_, { welcome }) => {
-      welcome();
-      return null;
-    },
+    run: (_, { run }) => <Welcome run={run} />,
   },
 };
 
@@ -567,7 +571,7 @@ const completionOrder = [
 ];
 
 function resolve(name: string): CommandDef | undefined {
-  return commands[name] ?? commands[aliasMap[name]];
+  return own(commands, own(aliasMap, name) ?? name);
 }
 
 /** Edit distance, for "did you mean". */
@@ -654,8 +658,8 @@ export default function Terminal({ open, onClose }: TerminalProps) {
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const [value, setValue] = useState('');
   const [entries, setEntries] = useState<Entry[]>([{ id: 0, output: null }]);
-  // Bumped on an unknown command; keys the prompt row so its shake replays each time.
-  const [errors, setErrors] = useState(0);
+  // On from an unknown command until the prompt row's shake ends.
+  const [shaking, setShaking] = useState(false);
   const [copied, setCopied] = useState(false);
   // Read when the terminal first opens. It only ever renders in the browser, after a click.
   const [openedAt] = useState(() => new Date());
@@ -677,7 +681,6 @@ export default function Terminal({ open, onClose }: TerminalProps) {
         router.push(href);
       },
       history: history.current,
-      welcome: () => push({ output: <Welcome run={execute} /> }),
     };
   }
 
@@ -691,7 +694,7 @@ export default function Terminal({ open, onClose }: TerminalProps) {
     const [name, ...args] = line.split(/\s+/);
     const command = resolve(name.toLowerCase());
     if (!command) {
-      setErrors((count) => count + 1);
+      setShaking(true);
       const guess = closest(name.toLowerCase());
       return push({
         input: line,
@@ -742,12 +745,15 @@ export default function Terminal({ open, onClose }: TerminalProps) {
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    // Mid-composition (IME), Enter and the arrows belong to the input method.
+    if (event.nativeEvent.isComposing) return;
     const items = history.current;
     const atEnd = event.currentTarget.selectionStart === value.length;
     if (event.key === 'Enter') {
       event.preventDefault();
       execute(value);
-    } else if (event.key === 'Tab') {
+    } else if (event.key === 'Tab' && !event.shiftKey) {
+      // Shift+Tab still moves focus, so the keyboard can reach the rest of the window.
       event.preventDefault();
       complete();
     } else if (event.key === 'ArrowRight' && ghost && atEnd) {
@@ -773,6 +779,7 @@ export default function Terminal({ open, onClose }: TerminalProps) {
     ) {
       event.preventDefault();
       push({ input: `${value}^C`, output: null });
+      setHistoryIndex(null);
       setValue('');
     }
   }
@@ -891,8 +898,8 @@ export default function Terminal({ open, onClose }: TerminalProps) {
           </div>
 
           <label
-            key={errors}
-            className={`mt-4 flex items-center ${errors ? 'terminal-shake' : ''}`}
+            onAnimationEnd={() => setShaking(false)}
+            className={`mt-4 flex items-center ${shaking ? 'terminal-shake' : ''}`}
           >
             <Prompt />
             <span className="relative min-w-0 flex-1">

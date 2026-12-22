@@ -1,17 +1,18 @@
 'use client';
 
-import { CheckIcon } from '@/components/icons';
+import { CheckIcon, CloseIcon } from '@/components/icons';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 /**
  * One toast for the whole site, rendered once by `SiteShell` (`ToastRegion`), so every
  * confirmation shows and is announced from the same place. Call `showToast` from anywhere.
  */
-type ToastState = { message: string; visible: boolean };
 type ToastKind = 'success' | 'error';
+type ToastState = { message: string; kind: ToastKind; visible: boolean };
 
 const DURATION = 2000;
-let state: ToastState = { message: '', visible: false };
+const serverState: ToastState = { message: '', kind: 'success', visible: false };
+let state = serverState;
 let timer: number | undefined;
 const listeners = new Set<() => void>();
 
@@ -36,14 +37,12 @@ export function onToastShown(listener: (kind: ToastKind) => void) {
   };
 }
 
-const serverState: ToastState = { message: '', visible: false };
-
 type AriaNotifyDocument = Document & { ariaNotify?: (message: string) => void };
 
 /** Show a short confirmation (or `'error'` notice); it hides itself after two seconds. */
 export function showToast(message: string, kind: ToastKind = 'success') {
   window.clearTimeout(timer);
-  setState({ message, visible: true });
+  setState({ message, kind, visible: true });
   shownListeners.forEach((listener) => listener(kind));
   // Screen readers: ariaNotify where supported; otherwise the region's live text announces it.
   (document as AriaNotifyDocument).ariaNotify?.(message);
@@ -56,12 +55,13 @@ const subscribeNever = () => () => {};
 
 /** Bottom-centred confirmation pill, above the mobile dock. A manual popover (top layer). */
 export function ToastRegion() {
-  const { message, visible } = useSyncExternalStore(
+  const { message, kind, visible } = useSyncExternalStore(
     subscribe,
     () => state,
     () => serverState
   );
   const ref = useRef<HTMLDivElement>(null);
+  const Icon = kind === 'error' ? CloseIcon : CheckIcon;
   const hasAriaNotify = useSyncExternalStore(subscribeNever, supportsAriaNotify, () => false);
   const liveText = visible && !hasAriaNotify ? message : '';
 
@@ -95,7 +95,7 @@ export function ToastRegion() {
         className="toast-popover pointer-events-none fixed inset-x-0 top-auto bottom-[calc(5.5rem+env(safe-area-inset-bottom))] m-0 h-auto w-auto max-w-none overflow-visible border-0 bg-transparent px-4 py-0 text-center sm:bottom-8"
       >
         <span className="inline-flex items-center gap-2 rounded-full bg-[var(--foreground)] px-4 py-2 text-small font-medium text-[var(--background)] elevation-popover">
-          <CheckIcon className="h-3.5 w-3.5" />
+          <Icon className="h-3.5 w-3.5" />
           {message}
         </span>
       </div>

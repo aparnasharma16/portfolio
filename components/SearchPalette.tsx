@@ -78,7 +78,8 @@ const contentIcons: Record<Exclude<ContentGroup, 'Expertise'>, ReactNode> = {
 
 function readRecent(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    const stored: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((id) => typeof id === 'string') : [];
   } catch {
     return [];
   }
@@ -393,9 +394,11 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
     if (top < list.scrollTop) list.scrollTop = top;
     else if (bottom > list.scrollTop + list.clientHeight)
       list.scrollTop = bottom - list.clientHeight;
-  }, [active, open]);
+  }, [active, query, open]);
 
   function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    // Mid-composition (IME), Enter and the arrows belong to the input method.
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActive((index) => (index + 1) % Math.max(results.length, 1));
@@ -408,7 +411,8 @@ export default function SearchPalette({ open, onClose }: SearchPaletteProps) {
     }
   }
 
-  const optionId = (command: Command) => `${listId}-${command.id}`;
+  // Ids can't hold spaces ("stack:Tailwind CSS").
+  const optionId = (command: Command) => `${listId}-${command.id.replace(/\s+/g, '-')}`;
 
   return (
     <dialog

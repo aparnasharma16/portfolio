@@ -48,7 +48,7 @@ type DisclosureGroupProps = {
   exclusive?: boolean;
   /**
    * Keys are element ids on the page: open the row a URL hash points at
-   * (e.g. `/work#merkle-frontend-developer` from search), on load and on hash change.
+   * (e.g. `/work#dentsu-merkle-frontend-developer` from search), on load and on hash change.
    */
   openFromHash?: boolean;
   children: ReactNode;
@@ -216,6 +216,15 @@ function openWithoutTransition(panel: HTMLElement, open: () => void) {
   requestAnimationFrame(() => requestAnimationFrame(() => (panel.style.transition = '')));
 }
 
+/** The URL's fragment, decoded; '' when it isn't valid encoding (a mangled link). */
+function hashAnchor() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Opens the disclosure a URL hash points at, on load and whenever the hash changes, then
  * brings it into view. `keys` are the rows' element ids; `null` turns this off.
@@ -223,7 +232,7 @@ function openWithoutTransition(panel: HTMLElement, open: () => void) {
 function useOpenFromHash(keys: readonly string[] | null, show: (key: string) => void) {
   const openFromHash = useEffectEvent(() => {
     if (!keys) return;
-    const anchor = decodeURIComponent(window.location.hash.slice(1));
+    const anchor = hashAnchor();
     const target = anchor && keys.includes(anchor) ? document.getElementById(anchor) : null;
     const panel = target?.querySelector<HTMLElement>('[data-disclosure-panel]');
     if (!target || !panel) return;

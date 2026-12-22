@@ -7,7 +7,7 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-/** URL fragment for one role on /work, e.g. `#merkle-frontend-developer` (company name before any comma). */
+/** URL fragment for one role on /work, e.g. `#dentsu-merkle-frontend-developer` (company name before any comma). */
 export const roleAnchor = (role: Pick<ExperienceEntry, 'company' | 'role'>) =>
   slug(`${role.company.split(/[,/]/)[0]} ${role.role}`);
 

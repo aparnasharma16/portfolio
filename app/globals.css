@@ -158,7 +158,7 @@
   }
 }
 
-/* `mac:` shows content only on Apple platforms (set by themeInitScript before paint),
+/* `mac:` shows content only on Apple platforms (set by platformInitScript before paint),
    so shortcut hints read ⌘K there and Ctrl K everywhere else, with no flash. */
 @custom-variant mac (&:where(html[data-os='mac'] *));
 @custom-variant not-mac (&:where(html:not([data-os='mac']) *));

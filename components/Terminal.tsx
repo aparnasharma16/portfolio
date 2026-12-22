@@ -829,7 +829,11 @@ export default function Terminal({ open, onClose }: TerminalProps) {
       ref={dialogRef}
       {...({ closedby: 'any' } as object)}
       aria-label="Portfolio terminal"
-      onClose={onClose}
+      onClose={() => {
+        // Closed mid-shake, the animation never ends, and would replay on the next opening.
+        setShaking(false);
+        onClose();
+      }}
       className="command-dialog mx-auto mt-[min(10vh,5rem)] w-[calc(100%-1rem)] max-w-[56rem] overflow-hidden rounded-xl border border-[var(--terminal-border)] bg-[var(--terminal-bg)] p-0 font-mono text-small text-[var(--terminal-fg)] elevation-dialog sm:w-[calc(100%-3rem)]"
     >
       <div className="flex h-[min(38rem,calc(100dvh-4rem))] flex-col sm:h-[min(38rem,calc(100dvh-8rem))]">

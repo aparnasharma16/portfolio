@@ -44,7 +44,7 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
 
         <ol className="relative mt-5">
           {/* timeline rail */}
-          <span className="absolute top-4 bottom-4 left-4 w-px bg-[var(--border)]" aria-hidden />
+          <li className="absolute top-4 bottom-4 left-4 w-px bg-[var(--border)]" aria-hidden />
           {grouped.map((group, i) => {
             const key = keys[i];
             const latest = group.roles[0];

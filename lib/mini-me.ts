@@ -77,7 +77,6 @@ export const miniMeSizes = [
   { name: 'medium', scale: 1 },
   { name: 'large', scale: 1.3 },
 ] as const;
-export type MiniMeSize = (typeof miniMeSizes)[number]['name'];
 const DEFAULT_SIZE = 1;
 
 const prefs = { hidden: false, size: DEFAULT_SIZE, loaded: false };

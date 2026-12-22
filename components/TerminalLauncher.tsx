@@ -2,12 +2,15 @@
 
 import { IconTooltip } from '@/components/IconTooltip';
 import { TerminalIcon } from '@/components/icons';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazyDialog } from '@/components/lazyDialog';
+import { Suspense, useEffect, useState } from 'react';
 
 const OPEN_EVENT = 'portfolio:open-terminal';
 
 const loadTerminal = () => import('@/components/Terminal');
-const Terminal = lazy(loadTerminal);
+/** Fetch the chunk early. A failure here is silent: opening the terminal reports it. */
+const warmTerminal = () => void loadTerminal().catch(() => {});
+const Terminal = lazyDialog(loadTerminal);
 
 /** Opens the terminal from anywhere (the header button, the search palette's command). */
 export function openTerminal() {
@@ -63,8 +66,8 @@ export function TerminalButton() {
     <button
       type="button"
       onClick={openTerminal}
-      onPointerEnter={loadTerminal}
-      onFocus={loadTerminal}
+      onPointerEnter={warmTerminal}
+      onFocus={warmTerminal}
       aria-label="Open terminal"
       aria-haspopup="dialog"
       aria-keyshortcuts="`"

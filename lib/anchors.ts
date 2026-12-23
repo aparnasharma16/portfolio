@@ -11,5 +11,8 @@ const slug = (text: string) =>
 export const roleAnchor = (role: Pick<ExperienceEntry, 'company' | 'role'>) =>
   slug(`${role.company.split(/[,/]/)[0]} ${role.role}`);
 
+/** URL fragment for her education, the last entry on /work. */
+export const educationAnchor = 'education';
+
 /** URL fragment for one case study on /impact. */
 export const studyAnchor = (study: CaseStudy) => slug(study.title);

@@ -126,7 +126,9 @@ export function HomeExperiencePreview({ groups: grouped, education }: Props) {
                 </span>
                 <span className="mt-0.5 block text-small text-[var(--muted-fg)]">
                   {education.degree}
-                  <span className="tabular-nums sm:hidden">, {education.years}</span>
+                  <span className="sm:hidden">
+                    , <span className="whitespace-nowrap tabular-nums">{education.years}</span>
+                  </span>
                 </span>
               </span>
               <span className="hidden shrink-0 pt-0.5 pr-6 text-small text-[var(--muted-fg)] tabular-nums sm:inline">

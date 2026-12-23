@@ -3,7 +3,7 @@ import { CompanyLogo } from '@/components/CompanyLogo';
 import { Disclosure, DisclosureGroup, ExpandAllButton } from '@/components/Disclosure';
 import { StatusBadge } from '@/components/StatusDot';
 import { TechChipList } from '@/components/TechChip';
-import { roleAnchor } from '@/lib/anchors';
+import { educationAnchor, roleAnchor } from '@/lib/anchors';
 import type { education as educationData, GroupedExperience } from '@/lib/portfolio-data';
 import type { ReactNode } from 'react';
 
@@ -102,7 +102,7 @@ export function WorkExperienceList({
             </li>
           ))}
 
-          <li className={RAIL}>
+          <li id={educationAnchor} className={RAIL}>
             <CompanyLogo src={education.logo} name={education.school} size="md" />
             <div className="min-w-0">
               <h2 className="text-subheading text-[var(--foreground)]">{education.school}</h2>

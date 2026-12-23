@@ -27,16 +27,20 @@ export function BookList({ books }: { books: readonly Book[] }) {
               <ul className="mt-2 divide-y divide-[var(--border)] border-y border-[var(--border)]">
                 {shelfBooks.map((book) => (
                   <li key={book.title} className="py-4">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <div className="flex items-baseline justify-between gap-4">
                       <p className="text-subheading text-[var(--muted-fg)]">
                         <span className="text-[var(--foreground)]">{book.title}</span>
                         <span className="sr-only">, </span>
                         <span className="block text-small font-normal">{book.author}</span>
                       </p>
                       {book.status === 'reading' ? (
-                        <StatusBadge>Reading</StatusBadge>
+                        <span className="shrink-0">
+                          <StatusBadge>Reading</StatusBadge>
+                        </span>
                       ) : (
-                        <span className="text-caption text-[var(--muted-fg)]">{book.category}</span>
+                        <span className="shrink-0 text-caption text-[var(--muted-fg)]">
+                          {book.category}
+                        </span>
                       )}
                     </div>
                     {book.note ? (

@@ -2,6 +2,7 @@ import { ButtonLink } from '@/components/ButtonLink';
 import { CaseStudiesPreview } from '@/components/CaseStudiesList';
 import { ContactCard } from '@/components/ContactCard';
 import { CopyEmailButton } from '@/components/EmailPill';
+import { ResultsPreview } from '@/components/FeaturedWins';
 import { HomeExperiencePreview } from '@/components/HomeExperiencePreview';
 import { IntentLink } from '@/components/IntentLink';
 import { FileIcon, MailIcon } from '@/components/icons';
@@ -14,6 +15,7 @@ import {
   currentRole,
   education,
   experience,
+  featuredWins,
   groupExperience,
   profile,
   readingList,
@@ -40,6 +42,7 @@ export default function HomePage() {
       </MotionReveal>
 
       <div className="mt-20 space-y-20">
+        <ResultsPreview wins={featuredWins} />
         <HomeExperiencePreview
           groups={groupExperience(experience).slice(0, 3)}
           education={education}

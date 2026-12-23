@@ -5,6 +5,7 @@ import { IntentLink } from '@/components/IntentLink';
 import { profile } from '@/lib/portfolio-data';
 import { pageMetadata, titleFor } from '@/lib/metadata';
 import type { Metadata } from 'next';
+import { getImageProps } from 'next/image';
 
 const description = `View or download ${profile.name}'s resume.`;
 
@@ -12,6 +13,16 @@ export const metadata: Metadata = pageMetadata({ title: titleFor('Resume'), desc
 
 const pdf = profile.resumePdfPath;
 const fileName = pdf.split('/').pop() ?? 'resume.pdf';
+
+const { props: preview } = getImageProps({
+  ...profile.resumePreview,
+  // Decorative: the link around it says what it opens.
+  alt: '',
+  sizes: '(min-width: 720px) 680px, calc(100vw - 2.5rem)',
+  className: 'block h-auto w-full',
+  // Also keeps it from downloading where the live preview shows instead.
+  loading: 'lazy',
+});
 
 const inlineLink =
   'text-[var(--foreground)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--accent-ink)]';
@@ -47,8 +58,27 @@ export default function ResumePage() {
       </p>
 
       <div className="mt-10 print:hidden">
-        {/* Inline PDF preview is unreliable on phones and tablets (iOS shows one page and
-            won't scroll it), so touch screens get just the Download button above. */}
+        {/* Embedded PDFs are unreliable on phones and tablets (iOS shows one page and won't
+            scroll it), so touch screens get a picture of it that opens the real thing. */}
+        <a
+          href={pdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block overflow-hidden rounded-xl border border-[var(--border)] transition-colors hover:border-[var(--border-strong)] sm:pointer-fine:hidden"
+        >
+          <span className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--secondary)] px-4 py-2.5 text-small text-[var(--muted-fg)]">
+            <span className="flex min-w-0 items-center gap-2">
+              <FileIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{fileName}</span>
+            </span>
+            <span className="shrink-0 font-medium text-[var(--foreground)]">
+              Open<span className="sr-only"> the PDF in a new tab</span>
+            </span>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- already optimised via getImageProps */}
+          <img {...preview} alt="" />
+        </a>
+
         <figure className="hidden overflow-hidden rounded-xl border border-[var(--border)] sm:pointer-fine:block">
           <figcaption className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--secondary)] px-4 py-2.5 text-small text-[var(--muted-fg)]">
             <FileIcon className="h-3.5 w-3.5" />

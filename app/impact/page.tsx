@@ -1,4 +1,5 @@
 import { CaseStudiesList } from '@/components/CaseStudiesList';
+import { ContactCard } from '@/components/ContactCard';
 import { ResultsGrid } from '@/components/FeaturedWins';
 import { HowIWork } from '@/components/HowIWork';
 import { JumpNav } from '@/components/JumpNav';
@@ -50,6 +51,7 @@ export default function ImpactPage() {
         <HowIWork areas={expertiseAreas} />
         <StackBreakdown groups={stack} />
         <Recognition awards={accomplishments} testimonials={publishedTestimonials} />
+        <ContactCard />
       </div>
     </main>
   );

@@ -1,4 +1,5 @@
 import { LogoImage } from '@/components/LogoImage';
+import { tileLogos } from '@/lib/portfolio-data';
 import { getImageProps } from 'next/image';
 
 type CompanyLogoProps = {
@@ -40,7 +41,7 @@ export function CompanyLogo({ src, name, size = 'md' }: CompanyLogoProps) {
         // in a far shorter attribute.
         width: variant.px,
         height: variant.px,
-        className: `absolute inset-0 h-full w-full object-contain ${variant.image}`,
+        className: `absolute inset-0 h-full w-full object-contain ${tileLogos.includes(src) ? '' : variant.image}`,
       }).props
     : null;
 

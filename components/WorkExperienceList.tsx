@@ -4,7 +4,7 @@ import { Disclosure, DisclosureGroup, ExpandAllButton } from '@/components/Discl
 import { StatusBadge } from '@/components/StatusDot';
 import { TechChipList } from '@/components/TechChip';
 import { roleAnchor } from '@/lib/anchors';
-import type { GroupedExperience } from '@/lib/portfolio-data';
+import type { education as educationData, GroupedExperience } from '@/lib/portfolio-data';
 import type { ReactNode } from 'react';
 
 /** Width of the rail column; matches the `md` company logo so dots centre under it. */
@@ -17,9 +17,12 @@ const RAIL = 'grid grid-cols-[2.75rem_1fr] gap-x-4';
  */
 export function WorkExperienceList({
   groups,
+  education,
   summary,
 }: {
   groups: readonly GroupedExperience[];
+  /** Where the path starts: the last node on the timeline. */
+  education: typeof educationData;
   /** Shown on the left of the toolbar row, sharing it with Expand all (e.g. the stats). */
   summary?: ReactNode;
 }) {
@@ -29,7 +32,7 @@ export function WorkExperienceList({
     // Keys are the anchors, so a `/work#<role>` link opens that role.
     <DisclosureGroup keys={allKeys} initiallyOpen={allKeys.slice(0, 1)} openFromHash>
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-[var(--border)] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 border-b border-[var(--border)] pb-4">
           {summary}
           <div className="ml-auto">
             <ExpandAllButton />
@@ -39,20 +42,24 @@ export function WorkExperienceList({
         <ol className="mt-8 space-y-10">
           {groups.map((group) => (
             <li key={`${group.company}-${group.period}`}>
-              <div className={`${RAIL} items-center`}>
-                <CompanyLogo src={group.logo} name={group.company} size="md" />
+              <div className={RAIL}>
+                {/* The rail picks up under the logo, however many lines the text beside it takes. */}
+                <div className="flex flex-col items-center" aria-hidden>
+                  <CompanyLogo src={group.logo} name={group.company} size="md" />
+                  <span className="mt-1.5 -mb-1 w-px flex-1 bg-[var(--border-strong)]" />
+                </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-subheading text-[var(--foreground)]">{group.company}</h2>
                     {group.current ? <StatusBadge>Current</StatusBadge> : null}
                   </div>
-                  <p className="flex flex-wrap justify-between gap-x-4 text-small text-[var(--muted-fg)]">
-                    <span>
+                  <p className="text-small text-[var(--muted-fg)] sm:flex sm:justify-between sm:gap-4">
+                    <span className="block">
                       {group.location}, {group.workType.toLowerCase()}
                     </span>
                     {/* Total time here; each role below carries its own dates. The padding lines it
                         up with those dates, which stop short of the row's chevron. */}
-                    <span className="tabular-nums sm:pr-7">
+                    <span className="block tabular-nums sm:pr-7">
                       {[group.duration, group.roles.length > 1 ? `${group.roles.length} roles` : '']
                         .filter(Boolean)
                         .join(', ')}
@@ -94,6 +101,17 @@ export function WorkExperienceList({
               </ol>
             </li>
           ))}
+
+          <li className={RAIL}>
+            <CompanyLogo src={education.logo} name={education.school} size="md" />
+            <div className="min-w-0">
+              <h2 className="text-subheading text-[var(--foreground)]">{education.school}</h2>
+              <p className="text-small text-[var(--muted-fg)] sm:flex sm:justify-between sm:gap-4">
+                <span className="block">{education.degree}</span>
+                <span className="block tabular-nums sm:pr-7">{education.years}</span>
+              </p>
+            </div>
+          </li>
         </ol>
       </div>
     </DisclosureGroup>

@@ -35,10 +35,12 @@ export const socialLinks = [
 
 type SocialLinksProps = {
   className?: string;
+  /** The row ends at the page's right edge from `sm` up, so its last labels open leftwards. */
+  atPageEnd?: boolean;
 };
 
 /** Icon-only profile links with hover labels (hero and footer). Email has its own pill and link. */
-export function SocialLinks({ className }: SocialLinksProps) {
+export function SocialLinks({ className, atPageEnd = false }: SocialLinksProps) {
   return (
     <ul
       className={`flex flex-wrap items-center gap-1 print:hidden pointer-coarse:gap-4 ${className ?? ''}`}
@@ -57,8 +59,13 @@ export function SocialLinks({ className }: SocialLinksProps) {
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             >
               <Icon className="h-4 w-4" />
-              {/* The first icon sits at the page's left edge; a centred label would clip. */}
-              <IconTooltip label={label} hint={hint} align={index === 0 ? 'start' : 'center'} />
+              {/* The first icon sits at the page's left edge; a centred label would clip.
+                  The same goes for the last two where the row ends at the right edge. */}
+              <IconTooltip
+                label={label}
+                hint={hint}
+                align={index === 0 ? 'start' : atPageEnd && index >= 2 ? 'endFromSm' : 'center'}
+              />
             </a>
           </li>
         );

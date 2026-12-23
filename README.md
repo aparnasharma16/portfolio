@@ -35,7 +35,9 @@ Almost everything on the site comes from one file: **`lib/portfolio-data.ts`**.
 | Navigation, search, footer links         | `siteNav`                                                  |
 
 Images live in `public/`: the profile photo, company logos in `public/logos/`, and the resume
-PDF (`profile.resumePdfPath`).
+PDF (`profile.resumePdfPath`). Phones show a picture of the PDF, `profile.resumePreview`: **whenever you
+replace the PDF, replace that picture too** (page 1 as a PNG, 1240px wide), or phones keep showing the
+old resume.
 
 **Read [`AGENTS.md`](./AGENTS.md) before editing content.** It has the employer
 confidentiality checklist (no internal product names, no non-public numbers, and so on) and the

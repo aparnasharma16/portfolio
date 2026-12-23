@@ -1,6 +1,15 @@
+import { ButtonLink } from '@/components/ButtonLink';
+import { ClosingCard } from '@/components/ClosingCard';
 import { PageHeader, StatRow } from '@/components/PageHeader';
 import { WorkExperienceList } from '@/components/WorkExperienceList';
-import { experience, groupExperience, pageIntros, profile } from '@/lib/portfolio-data';
+import {
+  education,
+  experience,
+  groupExperience,
+  pageIntros,
+  profile,
+  workNextStep,
+} from '@/lib/portfolio-data';
 import { pageMetadata, titleFor } from '@/lib/metadata';
 import type { Metadata } from 'next';
 
@@ -18,6 +27,7 @@ export default function WorkPage() {
       <div className="mt-5">
         <WorkExperienceList
           groups={companies}
+          education={education}
           summary={
             <StatRow
               items={[
@@ -28,6 +38,14 @@ export default function WorkPage() {
             />
           }
         />
+      </div>
+
+      <div className="mt-20">
+        <ClosingCard id="work-next" title={workNextStep.title} note={workNextStep.note}>
+          <ButtonLink href={workNextStep.href} variant="outline" className="w-full sm:w-auto">
+            {workNextStep.action}
+          </ButtonLink>
+        </ClosingCard>
       </div>
     </main>
   );

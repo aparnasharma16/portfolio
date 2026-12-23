@@ -6,7 +6,7 @@ Read this whole file before changing anything. It applies to people and AI agent
 
 This portfolio is a public website. Any content about current or past employers, or their
 clients, must follow the confidentiality policy below. Read it before editing portfolio content,
-including `lib/portfolio-data.ts`, the resume PDF, blog posts, testimonials, page metadata, and
+including `lib/portfolio-data.ts`, the resume PDF and its preview picture, blog posts, testimonials, page metadata, and
 anything else rendered publicly.
 
 ### Employer confidentiality policy
@@ -80,6 +80,7 @@ publishing.
   - Status dot and badge: `StatusDot` / `StatusBadge`.
   - Internal links: `IntentLink` (prefetches on hover, focus, or touch, not on scroll into
     view). Use it instead of importing `next/link` directly.
+  - The box a page ends on: `ClosingCard` (`ContactCard` for contact details).
   - Buttons: `ButtonLink`. Page intros: `PageHeader`. Section titles: `SectionIntro` (full
     sections) or `SectionHeading` (previews with a "View all").
   - Motion: `components/SubtleMotion.tsx`. Every animation must respect reduced motion.

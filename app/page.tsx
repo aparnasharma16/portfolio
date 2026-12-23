@@ -1,9 +1,10 @@
 import { ButtonLink } from '@/components/ButtonLink';
 import { CaseStudiesPreview } from '@/components/CaseStudiesList';
-import { CopyEmailButton, EmailPill } from '@/components/EmailPill';
+import { ContactCard } from '@/components/ContactCard';
+import { CopyEmailButton } from '@/components/EmailPill';
 import { HomeExperiencePreview } from '@/components/HomeExperiencePreview';
 import { IntentLink } from '@/components/IntentLink';
-import { FileIcon, LinkedInIcon, MailIcon } from '@/components/icons';
+import { FileIcon, MailIcon } from '@/components/icons';
 import { SocialLinks } from '@/components/SocialLinks';
 import { MotionReveal } from '@/components/SubtleMotion';
 import { StackPreview } from '@/components/Stack';
@@ -138,31 +139,5 @@ function Hero() {
         </p>
       ) : null}
     </header>
-  );
-}
-
-function ContactCard() {
-  return (
-    <section
-      aria-labelledby="home-contact"
-      className="rounded-xl bg-[var(--secondary)] px-5 py-6 sm:px-6 print:hidden"
-    >
-      <h2 id="home-contact" className="text-heading text-[var(--foreground)]">
-        {profile.contactHeadline}
-      </h2>
-      <p className="mt-2 max-w-lg text-body text-[var(--muted-fg)]">{profile.contactNote}</p>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <EmailPill className="w-full sm:w-auto" />
-        <ButtonLink
-          href={profile.links.linkedin}
-          variant="outline"
-          external
-          className="w-full sm:w-auto"
-        >
-          <LinkedInIcon className="h-4 w-4" />
-          LinkedIn
-        </ButtonLink>
-      </div>
-    </section>
   );
 }

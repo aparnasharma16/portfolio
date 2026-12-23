@@ -64,7 +64,7 @@ function GroupItems({
   }
   return (
     <ul
-      className="grid gap-x-6 gap-y-2 text-control font-medium text-[var(--foreground)] min-[360px]:grid-cols-2 sm:pt-1.5"
+      className="grid content-start gap-x-6 gap-y-2 text-control font-medium text-[var(--foreground)] min-[360px]:grid-cols-2 sm:pt-1.5"
       aria-label={group.title}
     >
       {group.items.map((item) => (

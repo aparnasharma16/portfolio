@@ -36,6 +36,11 @@ const alignments = {
   center: { bubble: 'left-1/2 -translate-x-1/2', arrow: 'left-1/2 -translate-x-1/2' },
   start: { bubble: 'left-0', arrow: 'left-3' },
   end: { bubble: 'right-0', arrow: 'right-3' },
+  /** `center` on phones, `end` from `sm` up, for a row that moves to the right edge there. */
+  endFromSm: {
+    bubble: 'left-1/2 -translate-x-1/2 sm:right-0 sm:left-auto sm:translate-x-0',
+    arrow: 'left-1/2 -translate-x-1/2 sm:right-3 sm:left-auto sm:translate-x-0',
+  },
 } as const;
 
 /**

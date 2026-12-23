@@ -57,7 +57,11 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly NavLink[
           {name}
         </IntentLink>
 
-        <nav className="nav-underline relative hidden items-center sm:flex" aria-label="Primary">
+        {/* The negative margin lines the first label up with the page's left edge. */}
+        <nav
+          className="nav-underline relative -ml-3 hidden items-center sm:flex"
+          aria-label="Primary"
+        >
           {nav.map((item) => {
             const active = isActivePath(pathname, item.href);
             return (

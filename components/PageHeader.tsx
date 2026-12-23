@@ -27,7 +27,7 @@ type Stat = { value: string | number; label: string };
 /** Compact inline stats on one line: "8+ years  3 companies  6 roles". */
 export function StatRow({ items }: { items: readonly Stat[] }) {
   return (
-    <dl className="flex flex-wrap gap-x-5 gap-y-1 text-small">
+    <dl className="flex flex-wrap gap-x-3.5 gap-y-1 text-small sm:gap-x-5">
       {items.map((item) => (
         <div key={item.label} className="flex flex-row-reverse items-baseline gap-1.5">
           <dt className="text-[var(--muted-fg)]">{item.label}</dt>

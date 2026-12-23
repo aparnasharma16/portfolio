@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
         source: profile.resumePdfPath,
         headers: [{ key: 'Cache-Control', value: dailyRevalidate }],
       },
+      {
+        source: profile.resumePreview.src,
+        headers: [{ key: 'Cache-Control', value: dailyRevalidate }],
+      },
       { source: '/favicon.ico', headers: [{ key: 'Cache-Control', value: dailyRevalidate }] },
     ];
   },

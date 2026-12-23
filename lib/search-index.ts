@@ -1,5 +1,12 @@
-import { roleAnchor, studyAnchor } from '@/lib/anchors';
-import { caseStudies, experience, expertiseAreas, featuredWins, stack } from '@/lib/portfolio-data';
+import { educationAnchor, roleAnchor, studyAnchor } from '@/lib/anchors';
+import {
+  caseStudies,
+  education,
+  experience,
+  expertiseAreas,
+  featuredWins,
+  stack,
+} from '@/lib/portfolio-data';
 
 export type ContentGroup = 'Experience' | 'Case studies' | 'Expertise' | 'Results' | 'How I work';
 
@@ -14,7 +21,7 @@ export type ContentEntry = {
 };
 
 /**
- * Everything the ⌘K palette can find beyond the pages themselves: each role, case
+ * Everything the ⌘K palette can find beyond the pages themselves: each role, her degree, case
  * study, stack item, result, and working practice, linked to where it lives.
  */
 export const contentIndex: readonly ContentEntry[] = [
@@ -26,6 +33,14 @@ export const contentIndex: readonly ContentEntry[] = [
     keywords: [role.periodShort, ...role.tech, ...role.highlights],
     href: `/work#${roleAnchor(role)}`,
   })),
+  {
+    id: 'education',
+    group: 'Experience',
+    title: education.degree,
+    description: education.school,
+    keywords: ['education', 'degree', 'college', 'university', education.years],
+    href: `/work#${educationAnchor}`,
+  },
   ...caseStudies.map((study) => ({
     id: `study:${studyAnchor(study)}`,
     group: 'Case studies' as const,

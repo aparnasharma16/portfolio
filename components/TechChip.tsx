@@ -486,7 +486,8 @@ export function TechChipList({
   children?: ReactNode;
 }) {
   return (
-    <ul className={`flex flex-wrap gap-1.5 ${className}`} aria-label={label}>
+    // `content-start`: beside a taller column, wrapped rows keep their gap instead of spreading.
+    <ul className={`flex flex-wrap content-start gap-1.5 ${className}`} aria-label={label}>
       {items.map((item) => (
         <TechChip key={item} name={item} size={size} />
       ))}

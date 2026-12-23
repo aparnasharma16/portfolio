@@ -31,6 +31,8 @@ export const profile = {
     instagram: 'https://www.instagram.com/aparnasharma1601',
   },
   resumePdfPath: '/Aparna_Sharma_FullStack_Developer.pdf',
+  /** Picture of the PDF, shown where a PDF can't be embedded. Remake it when the PDF changes. */
+  resumePreview: { src: '/resume-preview.png', width: 1240, height: 1605 },
   avatarPath: '/aparna-sharma.jpeg',
   siteUrl: 'https://www.aparna-sharma.in',
 };
@@ -47,6 +49,14 @@ export const pageIntros = {
   impact:
     'What changed because of the work: the results, the projects behind them, and how I lead.',
   hobbies: 'Painting, long drives, and a growing bookshelf: what I do away from the keyboard.',
+} as const;
+
+/** The box that ends the Work page, leading on to the case studies. */
+export const workNextStep = {
+  title: 'The stories behind these roles',
+  note: 'A closer look at the projects: what was hard, what I did, and what changed.',
+  action: 'Read the case studies',
+  href: '/impact#case-studies',
 } as const;
 
 export type ExpertiseArea = {
@@ -619,10 +629,13 @@ export function groupExperience(jobs: ExperienceEntry[]): GroupedExperience[] {
   return result;
 }
 
+/** Logos that are a whole coloured tile, so they fill the frame instead of sitting inside it. */
+export const tileLogos: readonly string[] = ['/logos/dentsu.jpg', '/logos/chitkara.svg'];
+
 export const education = {
   degree: 'B.E., Computer Science & Engineering',
   school: 'Chitkara Institute of Engineering & Technology',
-  logo: '/logos/chitkara.png',
+  logo: '/logos/chitkara.svg',
   years: '2014 – 2018',
 } as const;
 

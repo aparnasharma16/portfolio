@@ -187,19 +187,22 @@ export function DisclosurePanel({ itemKey, children }: { itemKey: string; childr
   );
 }
 
-/** The small "Expand all / Collapse all" control that sits above a disclosure list. */
+/**
+ * The small "Expand all / Collapse all" control that sits above a disclosure list. Text only
+ * on phones, so it fits on one line with what it sits beside.
+ */
 export function ExpandAllButton() {
   const { allOpen, toggleAll } = useDisclosureContext();
   return (
     <button
       type="button"
       onClick={toggleAll}
-      className="touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--chip-bg)] px-3 text-small font-medium whitespace-nowrap text-[var(--muted-fg)] elevation-button transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] print:hidden"
+      className="touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--chip-bg)] px-2.5 text-small font-medium whitespace-nowrap text-[var(--muted-fg)] elevation-button transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] sm:px-3 print:hidden"
     >
       {allOpen ? (
-        <CollapseAllIcon className="h-3.5 w-3.5" />
+        <CollapseAllIcon className="hidden h-3.5 w-3.5 sm:block" />
       ) : (
-        <ExpandAllIcon className="h-3.5 w-3.5" />
+        <ExpandAllIcon className="hidden h-3.5 w-3.5 sm:block" />
       )}
       {allOpen ? 'Collapse all' : 'Expand all'}
     </button>

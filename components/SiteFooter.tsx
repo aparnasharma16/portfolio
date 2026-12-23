@@ -39,7 +39,7 @@ export function SiteFooter() {
                 ))}
               </ul>
             </nav>
-            <SocialLinks className="-ml-1.5 sm:-mr-1.5 sm:ml-0" />
+            <SocialLinks atPageEnd className="-ml-1.5 sm:-mr-1.5 sm:ml-0" />
           </div>
         </div>
 

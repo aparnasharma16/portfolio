@@ -9,7 +9,11 @@ import { getImageProps } from 'next/image';
 
 const description = `View or download ${profile.name}'s resume.`;
 
-export const metadata: Metadata = pageMetadata({ title: titleFor('Resume'), description });
+export const metadata: Metadata = pageMetadata({
+  title: titleFor('Resume'),
+  description,
+  path: '/resume',
+});
 
 const pdf = profile.resumePdfPath;
 const fileName = pdf.split('/').pop() ?? 'resume.pdf';

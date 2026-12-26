@@ -2,7 +2,7 @@ type PageQuoteProps = {
   quote: { readonly text: string; readonly attribution: string };
 };
 
-/** Small closing line at the end of a page: the quote, then its source. */
+/** Small closing line after a page's content: the quote, then its source. */
 export function PageQuote({ quote }: PageQuoteProps) {
   return (
     // Upright: the font ships no italic, and a slanted fake reads as a rendering glitch.

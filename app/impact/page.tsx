@@ -20,7 +20,11 @@ import type { Metadata } from 'next';
 
 const description = 'Results, case studies, how I work, my stack, and recognition.';
 
-export const metadata: Metadata = pageMetadata({ title: titleFor('Impact'), description });
+export const metadata: Metadata = pageMetadata({
+  title: titleFor('Impact'),
+  description,
+  path: '/impact',
+});
 
 /** Page chapters, in reading order. Ids match each section's anchor. */
 const chapters = [

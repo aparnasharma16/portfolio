@@ -1,4 +1,5 @@
 import { BookList } from '@/components/BookList';
+import { ContactCard } from '@/components/ContactCard';
 import { Hobbies } from '@/components/Hobbies';
 import { PageHeader } from '@/components/PageHeader';
 import { PageQuote } from '@/components/PageQuote';
@@ -8,7 +9,11 @@ import type { Metadata } from 'next';
 
 const description = 'The things I enjoy outside of engineering.';
 
-export const metadata: Metadata = pageMetadata({ title: titleFor('Hobbies'), description });
+export const metadata: Metadata = pageMetadata({
+  title: titleFor('Hobbies'),
+  description,
+  path: '/hobbies',
+});
 
 export default function HobbiesPage() {
   return (
@@ -21,6 +26,10 @@ export default function HobbiesPage() {
       </div>
 
       <PageQuote quote={closingQuote} />
+
+      <div className="mt-20">
+        <ContactCard />
+      </div>
     </main>
   );
 }

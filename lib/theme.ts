@@ -1,4 +1,4 @@
-import { THEME_STORAGE_KEY } from '@/lib/theme-init';
+import { THEME_STORAGE_KEY, themeColors } from '@/lib/theme-init';
 import { useEffect, useSyncExternalStore } from 'react';
 
 type Pinned = 'light' | 'dark';
@@ -15,9 +15,18 @@ function schemeMeta(): HTMLMetaElement {
   return meta;
 }
 
+/** Match the browser's bar to the pinned scheme, or let it follow the OS again (`null`). */
+function applyThemeColor(pinned: Pinned | null) {
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta, index) => {
+    const { scheme, media } = themeColors[index];
+    meta.media = pinned === null ? media : scheme === pinned ? 'all' : 'not all';
+  });
+}
+
 /** Point the page at a pinned scheme, or back at the OS (`null`). CSS follows the meta. */
 function applyScheme(pinned: Pinned | null) {
   schemeMeta().content = pinned ?? 'light dark';
+  applyThemeColor(pinned);
 }
 
 /** The scheme the page is rendering right now: the pinned one, else the OS's. */

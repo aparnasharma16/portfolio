@@ -4,7 +4,7 @@ import { EmailPill } from '@/components/EmailPill';
 import { LinkedInIcon } from '@/components/icons';
 import { profile } from '@/lib/portfolio-data';
 
-/** How to reach her, at the end of the Home and Impact pages. */
+/** How to reach her, at the end of the Home, Impact, and Hobbies pages. */
 export function ContactCard() {
   return (
     <ClosingCard id="contact" title={profile.contactHeadline} note={profile.contactNote}>

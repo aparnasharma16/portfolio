@@ -11,18 +11,24 @@ const previewImage = '/opengraph-image';
 export function pageMetadata({
   title,
   description,
+  path,
   extra,
 }: {
   title: string;
   description: string;
+  /** The page's own URL path, for its canonical link. Left out of the root layout, whose
+   *  metadata the 404 page inherits. */
+  path?: string;
   extra?: Metadata;
 }): Metadata {
   return {
     title,
     description,
+    ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: {
       title,
       description,
+      ...(path ? { url: path } : {}),
       siteName: profile.name,
       locale: 'en_US',
       type: 'website',

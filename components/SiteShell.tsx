@@ -1,4 +1,4 @@
-import { MiniMe } from '@/components/MiniMe';
+import { MiniMeLauncher } from '@/components/MiniMeLauncher';
 import { MobileDock } from '@/components/MobileDock';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -9,7 +9,8 @@ import { ViewTransition, type ReactNode } from 'react';
 
 /**
  * Page chrome shared by every route: skip link, header, footer, the mobile dock, the toast,
- * the terminal's launcher (the terminal itself loads only when opened), and the mini avatar.
+ * the terminal's launcher (the terminal itself loads only when opened), and the mini
+ * avatar's (she loads once the page is idle).
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -34,7 +35,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <MobileDock nav={primaryNav} />
       <ToastRegion />
       <TerminalLauncher />
-      <MiniMe />
+      <MiniMeLauncher />
     </div>
   );
 }

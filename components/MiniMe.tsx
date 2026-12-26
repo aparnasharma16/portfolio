@@ -360,7 +360,8 @@ export function MiniMe() {
       pushIndex: 0,
       pageTalked: '',
       // A line to say once she has arrived (after the pop).
-      pending: null as { text: string; at: number } | null,
+      // `until`: she waits that long for a spot where the bubble covers nothing, then skips it.
+      pending: null as { text: string; at: number; until: number } | null,
       firstArrival: true,
       // Smoothed pose.
       p: {
@@ -418,6 +419,28 @@ export function MiniMe() {
       setOutfitIndex(s.outfitTo ?? getOutfitIndex() + 1);
       s.outfitTo = null;
       if (announce) say(wardrobe[getOutfitIndex()].line);
+    };
+
+    /** The bubble sits beside her head, not above it: above is where the line of text before
+     *  her perch sits. Her right if it fits on screen, else her left. */
+    const besideHer = (width: number) => {
+      const gap = 13 * s.k + 8;
+      const right = s.x + gap + width <= scrollX + innerWidth - 8;
+      return { right, x: right ? s.x + gap : Math.max(scrollX + 8, s.x - gap - width) };
+    };
+    /** Whether a bubble with this text would sit on something to read or press. She speaks up
+     *  uninvited on arrival, so those lines wait for a clear spot. */
+    const bubbleWouldCover = (text: string) => {
+      const width = text.length * 6 + 22; // close enough before it's rendered
+      const left = besideHer(width).x - scrollX;
+      const top = s.y - HEIGHT * s.k - scrollY;
+      for (const dy of [2, 14, 26]) {
+        for (let i = 0; i <= 8; i++) {
+          const under = document.elementFromPoint(left + (width * i) / 8, top + dy);
+          if (under?.closest('a, button, h1, h2, h3, p, li, img')) return true;
+        }
+      }
+      return false;
     };
 
     const viewBand = () => {
@@ -1147,11 +1170,7 @@ export function MiniMe() {
           b.style.transform = `translate(${f(bx)}px, ${f(s.y + 10)}px)`;
           b.style.setProperty('--tail', `${f(clamp(s.x - bx, 12, w - 12))}px`);
         } else {
-          // Beside her head, not above it: above is where the line of text before her
-          // perch sits. Her right if it fits on screen, else her left.
-          const gap = 13 * size + 8;
-          const right = s.x + gap + w <= scrollX + innerWidth - 8;
-          const bx = right ? s.x + gap : Math.max(scrollX + 8, s.x - gap - w);
+          const { right, x: bx } = besideHer(w);
           b.setAttribute('data-side', right ? 'right' : 'left');
           b.style.transform = `translate(${f(bx)}px, ${f(s.y + (lower - HEIGHT) * size)}px)`;
         }
@@ -1184,8 +1203,14 @@ export function MiniMe() {
       s.landT = Math.max(0, s.landT - dt);
       s.flip = s.mode === 'air' ? Math.max(0, s.flip - dt * 13) : 0;
       if (s.pending && now >= s.pending.at) {
-        say(s.pending.text);
-        s.pending = null;
+        if (!bubbleWouldCover(s.pending.text)) {
+          say(s.pending.text);
+          s.pending = null;
+        } else if (now < s.pending.until) {
+          s.pending.at = now + 250;
+        } else {
+          s.pending = null;
+        }
       }
 
       // The theme changed: a startled jump and a line about the lights.
@@ -1218,7 +1243,7 @@ export function MiniMe() {
           // Already there: no pop, just head over to the new page's spot and say so.
           arriveRef.current = false;
           moveAlong(target, dock ? (activeTab() ?? s.x) : corner(target));
-          if (line) s.pending = { text: line, at: now + 150 };
+          if (line) s.pending = { text: line, at: now + 150, until: now + 6000 };
           s.pageTalked = path;
           s.firstArrival = false;
         } else if (target) {
@@ -1227,7 +1252,7 @@ export function MiniMe() {
           s.dressOnPop = !s.firstArrival;
           s.nextActivityAt = now + 8000;
           if (line && !s.firstArrival) {
-            s.pending = { text: line, at: now + 520 };
+            s.pending = { text: line, at: now + 520, until: now + 6000 };
             s.pageTalked = path;
           }
           if (s.firstArrival) {
@@ -1242,6 +1267,7 @@ export function MiniMe() {
             s.pending = {
               text: returning ? miniMe.show.hello : greeted && line ? line : hello,
               at: now + 600,
+              until: now + 8000,
             };
             s.pageTalked = path;
           }

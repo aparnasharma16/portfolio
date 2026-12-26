@@ -1,7 +1,7 @@
 import { SiteShell } from '@/components/SiteShell';
 import { profile } from '@/lib/portfolio-data';
 import { platformInitScript } from '@/lib/platform-init';
-import { themeInitScript } from '@/lib/theme-init';
+import { themeColors, themeInitScript } from '@/lib/theme-init';
 import { pageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
@@ -52,6 +52,15 @@ export default function RootLayout({
         {/* Both schemes supported, so the browser themes the canvas before CSS loads.
             lib/theme.ts rewrites `content` to pin a scheme; CSS reads it from here. */}
         <meta name="color-scheme" content="light dark" suppressHydrationWarning />
+        {themeColors.map(({ scheme, media, color }) => (
+          <meta
+            key={scheme}
+            name="theme-color"
+            media={media}
+            content={color}
+            suppressHydrationWarning
+          />
+        ))}
         {/* Runs while the head parses, before first paint: applies a pinned theme to the
             meta above and tags the OS. A plain inline script, so no client component. */}
         <script

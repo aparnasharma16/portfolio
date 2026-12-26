@@ -11,6 +11,7 @@ const description = 'Notes on frontend quality, delivery, and leading engineerin
 export const metadata: Metadata = pageMetadata({
   title: titleFor('Blog'),
   description,
+  path: '/blog',
   // Hidden from navigation until there are posts; keep it out of search results too.
   extra: { robots: { index: false, follow: true } },
 });

@@ -15,7 +15,11 @@ import type { Metadata } from 'next';
 
 const description = 'Roles, companies, and what I worked on at each.';
 
-export const metadata: Metadata = pageMetadata({ title: titleFor('Work'), description });
+export const metadata: Metadata = pageMetadata({
+  title: titleFor('Work'),
+  description,
+  path: '/work',
+});
 
 const companies = groupExperience(experience);
 

@@ -37,7 +37,7 @@ export const profile = {
   siteUrl: 'https://www.aparna-sharma.in',
 };
 
-/** The one closing quote on the site, at the end of the Hobbies page. */
+/** The one closing quote on the site, after the Hobbies page's content. */
 export const closingQuote = {
   text: 'Yoga ends sorrow for one who is moderate in eating and recreation, balanced in work, and regulated in sleep and waking.',
   attribution: 'Bhagavad Gita, 6.17',

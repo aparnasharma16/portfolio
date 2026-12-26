@@ -23,6 +23,7 @@ import {
   publishedTestimonials,
 } from '@/lib/portfolio-data';
 import { pageMetadata } from '@/lib/metadata';
+import { profileJsonLd } from '@/lib/structured-data';
 import type { Metadata } from 'next';
 import { getImageProps } from 'next/image';
 
@@ -31,11 +32,13 @@ const pageTitle = `${profile.name} — ${profile.title}`;
 export const metadata: Metadata = pageMetadata({
   title: pageTitle,
   description: profile.valueProposition,
+  path: '/',
 });
 
 export default function HomePage() {
   return (
     <main className="mx-auto max-w-page px-5 pt-10 pb-16 md:pt-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileJsonLd }} />
       {/* The page's one orchestrated moment: the hero settles in on load. */}
       <MotionReveal>
         <Hero />
